@@ -1,0 +1,34 @@
+<%- include('../components/header') %>
+
+<main class="container py-4">
+    <h1 class="h3 mb-4">Editar produto</h1>
+
+    <% if (erro) { %>
+        <div class="alert alert-danger" role="alert"><%= erro %></div>
+    <% } %>
+
+    <form action="/produtos/editar/<%= produto.id %>" method="POST">
+        <div class="mb-3">
+            <label for="nome" class="form-label">Nome</label>
+            <input type="text" class="form-control" id="nome" name="nome"
+                value="<%= produto.nome %>" maxlength="150" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="marca" class="form-label">Marca</label>
+            <input type="text" class="form-control" id="marca" name="marca"
+                value="<%= produto.marca %>" maxlength="100" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="embalagem" class="form-label">Embalagem</label>
+            <input type="text" class="form-control" id="embalagem" name="embalagem"
+                value="<%= produto.embalagem %>" maxlength="50" required>
+        </div>
+
+        <button type="submit" class="btn btn-warning">Salvar alterações</button>
+        <a href="/produtos" class="btn btn-secondary">Cancelar</a>
+    </form>
+</main>
+
+<%- include('../components/footer') %>
