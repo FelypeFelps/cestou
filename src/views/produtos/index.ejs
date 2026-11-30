@@ -17,6 +17,7 @@
                         <th scope="col">Nome</th>
                         <th scope="col">Marca</th>
                         <th scope="col">Embalagem</th>
+                        <th scope="col">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -26,6 +27,13 @@
                             <td><%= produto.nome %></td>
                             <td><%= produto.marca %></td>
                             <td><%= produto.embalagem %></td>
+                            <td>
+                                <a href="/produtos/editar/<%= produto.id %>" class="btn btn-primary btn-sm">Editar</a>
+
+                                <form action="/produtos/excluir/<%= produto.id %>" method="POST" class="d-inline" onsubmit="return confirm('Deseja excluir este produto?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+                                </form>
+                            </td>
                         </tr>
                     <% }); %>
                 </tbody>
