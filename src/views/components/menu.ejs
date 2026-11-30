@@ -1,5 +1,5 @@
 <%
-    // Página atual, para destacar o link no menu (ex.: 'comparar', 'onde-tem', 'lista', 'pedidos')
+    // Página atual, para destacar o link no menu (ex.: 'comparar', 'onde-tem', 'lista', 'pedidos', 'produtos')
     const ativo = typeof paginaAtual !== 'undefined' ? paginaAtual : '';
     // Usuário logado: mostra "Minha conta" em vez de "Entrar"
     const logado = typeof usuario !== 'undefined' && usuario;
@@ -39,6 +39,9 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link px-3 rounded <%= ativo === 'pedidos' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/pedidos">Meus pedidos</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link px-3 rounded <%= ativo === 'produtos' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/produtos">Produtos</a>
                 </li>
             </ul>
 
