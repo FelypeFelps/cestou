@@ -1,0 +1,17 @@
+<% if (loja.avaliacao_media !=null) { %>
+    <small class="d-block">
+        <span class="text-warning" aria-hidden="true">★</span>
+        <strong>
+            <%= Number(loja.avaliacao_media).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits:
+                1 }) %>/5
+        </strong>
+        <span class="text-secondary">
+            (<%= loja.avaliacao_total %>
+                <%= Number(loja.avaliacao_total)===1 ? 'avaliação' : 'avaliações' %>)
+        </span>
+    </small>
+    <% } else { %>
+        <small class="d-block text-secondary">
+            Sem avaliações
+        </small>
+        <% } %>

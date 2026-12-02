@@ -1,89 +1,206 @@
 <%- include('../components/header') %>
 
-<link rel="stylesheet" href="/css/onde-tem.css">
+    <link rel="stylesheet" href="/css/onde-tem.css">
 
-<main class="onde-tem-pagina">
-    <h1>Onde tem?</h1>
-    <p class="onde-tem-subtitulo">Encontre lojas do bairro e consulte os produtos cadastrados.</p>
+    <main class="onde-tem-pagina">
+        <h1>Onde tem?</h1>
 
-    <form action="/onde-tem" method="GET" class="onde-tem-busca flex-wrap align-items-end">
-        <div class="flex-grow-1">
-            <label for="buscaLojas" class="form-label">Produto ou loja</label>
-            <input class="form-control" id="buscaLojas" type="search" name="q" value="<%= busca %>"
-                maxlength="400" placeholder="Ex.: arroz ou nome da loja">
-        </div>
-        <div class="flex-grow-1">
-            <label for="bairroLoja" class="form-label">Bairro</label>
-            <input class="form-control" id="bairroLoja" type="search" name="bairro" value="<%= bairro %>"
-                maxlength="100" placeholder="Ex.: Centro">
-        </div>
-        <button class="btn" type="submit">Buscar</button>
-        <% if (busca || bairro) { %>
-            <a class="btn btn-outline-secondary" href="/onde-tem">Limpar filtros</a>
-        <% } %>
-    </form>
+        <p class="onde-tem-subtitulo">
+            Encontre lojas do bairro e consulte os produtos cadastrados.
+        </p>
 
-    <% const temCoordenadas = lojas.some(loja => loja.loja_latitude != null && loja.loja_longitude != null); %>
-    <% if (temCoordenadas) { %>
-        <div class="mb-3" id="controlesLocalizacao" hidden>
-            <div class="d-flex flex-wrap gap-2 mb-2">
-                <button type="button" class="btn btn-outline-primary btn-sm" id="usarLocalizacao">Usar minha localização</button>
-                <button type="button" class="btn btn-link btn-sm" id="limparDistancias" hidden>Remover distâncias</button>
-                <a class="btn btn-link btn-sm d-lg-none" href="#painelMapaLojas">Ver mapa</a>
-            </div>
-            <p class="small text-secondary mb-0" id="statusLocalizacao" role="status"></p>
-        </div>
-    <% } else if (lojas.length) { %>
-        <p class="small text-secondary mb-3">O mapa aparece quando uma loja informa suas coordenadas.</p>
-    <% } %>
+        <form action="/onde-tem" method="GET" class="onde-tem-busca flex-wrap align-items-end">
 
-    <div class="onde-tem-resultados" id="resultadosLojas">
-        <section aria-labelledby="tituloLojas">
-            <div class="lista-lojas-cabecalho mb-3">
-                <h2 id="tituloLojas">
-                    <%= lojas.length %> <%= lojas.length === 1 ? 'loja encontrada' : 'lojas encontradas' %>
-                </h2>
+            <div class="flex-grow-1">
+                <label for="buscaLojas" class="form-label">
+                    Produto ou loja
+                </label>
+
+                <input class="form-control" id="buscaLojas" type="search" name="q" value="<%= busca %>" maxlength="400"
+                    placeholder="Ex.: arroz ou nome da loja">
             </div>
 
-            <% if (lojas.length === 0) { %>
-                <p class="alert alert-info">
-                    <%= busca || bairro ? 'Nenhuma loja corresponde aos filtros.' : 'Ainda não há lojas cadastradas.' %>
-                </p>
-            <% } %>
+            <div class="flex-grow-1">
+                <label for="bairroLoja" class="form-label">
+                    Bairro
+                </label>
 
-            <div id="listaLojas" class="lista-lojas">
-                <% const filtros = new URLSearchParams();
-                    if (busca) filtros.set('q', busca);
-                    if (bairro) filtros.set('bairro', bairro);
-                    const parametros = filtros.size ? '?' + filtros : '';
-                %>
-                <% for (const loja of lojas) { %>
-                    <article class="loja-card" data-latitude="<%= loja.loja_latitude %>" data-longitude="<%= loja.loja_longitude %>">
-                        <div class="loja-card-informacoes">
-                            <%- include('../components/logoLoja', { loja, classe: 'loja-card-sigla' }) %>
-                            <div class="text-break">
-                                <h3><%= loja.loja_nome %></h3>
-                                <p><%= [loja.loja_endereco, loja.loja_bairro].filter(Boolean).join(' · ') %></p>
-                                <p class="distancia-loja" data-distancia hidden></p>
+                <input class="form-control" id="bairroLoja" type="search" name="bairro" value="<%= bairro %>"
+                    maxlength="100" placeholder="Ex.: Centro">
+            </div>
+
+            <div>
+                <label for="ordenarLojas" class="form-label">
+                    Ordenar por
+                </label>
+
+                <select class="form-select" id="ordenarLojas" name="ordenar">
+
+                    <option value="loja" <%=ordenar==='loja' ? 'selected' : '' %>>
+                        Nome da loja
+                    </option>
+
+                    <option value="avaliacao" <%=ordenar==='avaliacao' ? 'selected' : '' %>>
+                        Maior avaliação
+                    </option>
+
+                </select>
+            </div>
+
+            <button class="btn" type="submit">
+                Buscar
+            </button>
+
+            <% if (busca || bairro || ordenar==='avaliacao' ) { %>
+                <a class="btn btn-outline-secondary" href="/onde-tem">
+                    Limpar filtros
+                </a>
+                <% } %>
+
+        </form>
+
+        <% const temCoordenadas=lojas.some( loja=> loja.loja_latitude != null &&
+            loja.loja_longitude != null
+            );
+            %>
+
+            <% if (temCoordenadas) { %>
+
+                <div class="mb-3" id="controlesLocalizacao" hidden>
+
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="usarLocalizacao">
+                            Usar minha localização
+                        </button>
+
+                        <button type="button" class="btn btn-link btn-sm" id="limparDistancias" hidden>
+                            Remover distâncias
+                        </button>
+
+                        <a class="btn btn-link btn-sm d-lg-none" href="#painelMapaLojas">
+                            Ver mapa
+                        </a>
+
+                    </div>
+
+                    <p class="small text-secondary mb-0" id="statusLocalizacao" role="status"></p>
+
+                </div>
+
+                <% } else if (lojas.length) { %>
+
+                    <p class="small text-secondary mb-3">
+                        O mapa aparece quando uma loja informa suas coordenadas.
+                    </p>
+
+                    <% } %>
+
+                        <div class="onde-tem-resultados" id="resultadosLojas">
+
+                            <section aria-labelledby="tituloLojas">
+
+                                <div class="lista-lojas-cabecalho mb-3">
+
+                                    <h2 id="tituloLojas">
+                                        <%= lojas.length %>
+                                            <%= lojas.length===1 ? 'loja encontrada' : 'lojas encontradas' %>
+                                    </h2>
+
+                                </div>
+
+                                <% if (lojas.length===0) { %>
+
+                                    <p class="alert alert-info">
+                                        <%= busca || bairro ? 'Nenhuma loja corresponde aos filtros.'
+                                            : 'Ainda não há lojas cadastradas.' %>
+                                    </p>
+
+                                    <% } %>
+
+                                        <div id="listaLojas" class="lista-lojas">
+
+                                            <% const filtros=new URLSearchParams(); if (busca) { filtros.set('q',
+                                                busca); } if (bairro) { filtros.set('bairro', bairro); } if
+                                                (ordenar==='avaliacao' ) { filtros.set('ordenar', ordenar); } const
+                                                parametros=filtros.size ? '?' + filtros : '' ; %>
+
+                                                <% for (const loja of lojas) { %>
+
+                                                    <article class="loja-card" data-latitude="<%= loja.loja_latitude %>"
+                                                        data-longitude="<%= loja.loja_longitude %>">
+
+                                                        <div class="loja-card-informacoes">
+
+                                                            <%- include('../components/logoLoja', { loja,
+                                                                classe: 'loja-card-sigla' }) %>
+
+                                                                <div class="text-break">
+
+                                                                    <h3>
+                                                                        <%= loja.loja_nome %>
+                                                                    </h3>
+
+                                                                    <%- include('../components/avaliacaoLoja', { loja })
+                                                                        %>
+
+                                                                        <p>
+                                                                            <%= [ loja.loja_endereco, loja.loja_bairro
+                                                                                ].filter(Boolean).join(' · ') %>
+                                </p>
+
+                                <p class="distancia-loja"
+                                    data-distancia
+                                    hidden></p>
+
                             </div>
+
                         </div>
+
                         <a class="btn btn-outline-primary btn-sm text-nowrap"
                             href="/detalhes-loja/<%= loja.id %><%= parametros %>"
-                            aria-label="Ver loja <%= loja.loja_nome %>">Ver loja</a>
+                            aria-label="Ver loja <%= loja.loja_nome %>">
+                            Ver loja
+                        </a>
+
                     </article>
+
                 <% } %>
+
             </div>
+
         </section>
 
         <% if (temCoordenadas) { %>
-            <section id="painelMapaLojas" class="painel-mapa-lojas" aria-labelledby="tituloMapaLojas" hidden>
-                <h2 class="h5 mb-3" id="tituloMapaLojas">Mapa das lojas</h2>
-                <div id="mapaLojas" class="mapa-lojas" role="region" aria-label="Mapa com as lojas cadastradas" hidden></div>
-                <p class="small text-secondary mt-2 mb-0" id="statusMapa" role="status">Carregando mapa…</p>
-            </section>
-            <script src="/js/onde-tem.js" defer></script>
-        <% } %>
-    </div>
-</main>
 
+            <section id="painelMapaLojas"
+                class="painel-mapa-lojas"
+                aria-labelledby="tituloMapaLojas"
+                hidden>
+
+                <h2 class="h5 mb-3" id="tituloMapaLojas">
+                    Mapa das lojas
+                </h2>
+
+                <div id="mapaLojas"
+                    class="mapa-lojas"
+                    role="region"
+                    aria-label="Mapa com as lojas cadastradas"
+                    hidden></div>
+
+                <p class="small text-secondary mt-2 mb-0"
+                    id="statusMapa"
+                    role="status">
+                    Carregando mapa…
+                </p>
+
+            </section>
+
+            <script src="/js/onde-tem.js" defer></script>
+
+        <% } %>
+
+    </div>
+
+</main>
 <%- include('../components/footer') %>

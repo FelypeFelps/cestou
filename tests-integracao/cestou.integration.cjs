@@ -58,7 +58,7 @@ function iniciarServidor(configuracao, banco) {
         stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
         windowsHide: true
     });
-    const fechado = once(processo, 'close').catch(() => {});
+    const fechado = once(processo, 'close').catch(() => { });
     const pronto = new Promise((aceitar, rejeitar) => {
         const prazo = setTimeout(() => rejeitar(new Error('O aplicativo de teste não abriu uma porta.')), 8000);
         processo.once('message', porta => {
@@ -280,7 +280,139 @@ async function verificarAplicacao(origem, conexao, contexto) {
         assert.equal((await ofertaDaLoja(contaA.id)).estoque, 0);
 
         const [[{ total }]] = await conexao.execute('SELECT COUNT(*) AS total FROM pedidos WHERE loja_id = ?', [contaA.id]);
-        assert.equal(total, 2, 'A compra concorrente deve salvar um único pedido além do pedido já cancelado.');
+        assert.equal(total, 2, 'A compra concorrente deve salvar um único pedido além do pedido já cancelado.'); const indiceVencedor = destinos.findIndex(
+            destino => destino.startsWith('/pedidos/')
+        );
+
+        const clienteVencedor = clientes[indiceVencedor];
+        const clientePerdedor = clientes[1 - indiceVencedor];
+        const pedidoConcluido = destinos[indiceVencedor];
+
+        const avaliar = pedidoConcluido.replace(
+            '/pedidos/', '/avaliacoes/'
+        );
+
+        const dadosAvaliacao = {
+            nota: '5',
+            comentario: 'Compra de teste de integracao.'
+        };
+
+        // Impede avaliacoes sem autorizacao.
+        redirecionamento(
+            await visitante(avaliar, dadosAvaliacao),
+            '/conta/entrar'
+        );
+
+        status(await lojaA(avaliar, dadosAvaliacao), 403);
+        status(await clientePerdedor(avaliar, dadosAvaliacao), 404);
+        status(await clienteVencedor(avaliar, dadosAvaliacao), 409);
+
+        // Conclui o pedido.
+        redirecionamento(
+            await lojaA(pedidoConcluido + '/status', {
+                anterior: 'recebido',
+                status: 'preparando'
+            }),
+            pedidoConcluido
+        );
+
+        redirecionamento(
+            await lojaA(pedidoConcluido + '/status', {
+                anterior: 'preparando',
+                status: 'pronto_retirada'
+            }),
+            pedidoConcluido
+        );
+
+        redirecionamento(
+            await lojaA(pedidoConcluido + '/status', {
+                anterior: 'pronto_retirada',
+                status: 'concluido'
+            }),
+            pedidoConcluido
+        );
+
+        // Valida a interface de avaliacao.
+        const paginaPedido = status(
+            await clienteVencedor(pedidoConcluido), 200
+        );
+
+        assert.match(paginaPedido, /name="nota"/);
+
+        // Rejeita notas invalidas.
+        status(
+            await clienteVencedor(avaliar, { nota: '6' }),
+            400
+        );
+
+        // Registra uma avaliacao valida.
+        redirecionamento(
+            await clienteVencedor(avaliar, dadosAvaliacao),
+            pedidoConcluido
+        );
+
+        // Impede avaliacoes duplicadas.
+        status(
+            await clienteVencedor(avaliar, dadosAvaliacao),
+            409
+        );
+
+        // Confere a persistencia no banco.
+        const pedidoId = Number(
+            pedidoConcluido.split('/').pop()
+        );
+
+        const [avaliacoes] = await conexao.execute(
+            'SELECT nota, comentario FROM avaliacoes WHERE pedido_id = ?',
+            [pedidoId]
+        );
+
+        assert.equal(avaliacoes.length, 1);
+        assert.equal(Number(avaliacoes[0].nota), 5);
+        assert.equal(
+            avaliacoes[0].comentario,
+            dadosAvaliacao.comentario
+        );
+
+        // Confere a avaliacao publica da loja.
+        const detalhes = status(
+            await visitante('/detalhes-loja/' + contaA.id),
+            200
+        );
+
+        assert(detalhes.includes(dadosAvaliacao.comentario));
+
+        // Confere a ordenacao por avaliacao.
+        const lojasAvaliadas = status(
+            await visitante('/onde-tem?ordenar=avaliacao'),
+            200
+        );
+
+        assert(lojasAvaliadas.includes(nomeA));
+        assert(lojasAvaliadas.includes(nomeB));
+
+        assert(
+            lojasAvaliadas.indexOf(nomeA) <
+            lojasAvaliadas.indexOf(nomeB)
+        );
+
+        assert.match(lojasAvaliadas, /5,0/);
+        assert.match(lojasAvaliadas, /Sem avalia/);
+
+        const comparacaoAvaliada = status(
+            await visitante(comparar + '&ordenar=avaliacao'),
+            200
+        );
+
+        assert.match(
+            linhaDaLoja(comparacaoAvaliada, nomeA),
+            /5,0/
+        );
+
+        assert.match(
+            linhaDaLoja(comparacaoAvaliada, nomeB),
+            /Sem avalia/
+        );
     });
 
     async function ofertaDaLoja(lojaId) {

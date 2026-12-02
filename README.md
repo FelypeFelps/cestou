@@ -84,6 +84,20 @@ A página inicial mantém um exemplo com preços ilustrativos. As telas de busca
 - Acompanhe o pedido em **Meus pedidos**. Com uma conta de loja, abra **Pedidos da loja** para atualizar o status dos pedidos recebidos.
 - A confirmação reserva as unidades no estoque conhecido. Um cancelamento devolve as unidades reservadas. Produtos anteriores à migração começam com estoque não informado até a loja preencher a quantidade.
 
+## Avaliações e informações das lojas
+
+- Clientes podem avaliar compras concluídas com notas de 1 a 5 estrelas e comentários opcionais de até 500 caracteres.
+- Cada pedido concluído permite apenas uma avaliação, realizada pelo cliente responsável pela compra.
+- As avaliações são armazenadas no MySQL e vinculadas aos pedidos.
+- A página de detalhes da loja apresenta a média das notas, a quantidade de avaliações e os comentários das compras verificadas.
+- As páginas Comparar preços e Onde tem? permitem ordenar as lojas pela maior avaliação.
+- Em caso de empate, são consideradas a quantidade de avaliações, a ordem alfabética e o identificador da loja.
+- Lojas sem avaliações aparecem no final da ordenação por nota.
+- Lojistas podem cadastrar horários de funcionamento, formas de pagamento e disponibilidade de retirada e entrega.
+- Informações comerciais não preenchidas são exibidas como Não informado.
+- As opções de recebimento são informações comerciais exibidas ao cliente.
+
+
 ## Banco de dados
 
 O banco `cestou_p2` usa as tabelas `contas` e `produtos`. A tabela `contas` guarda o tipo da conta, o e-mail único, a senha em hash e os dados públicos da loja. A tabela `produtos` contém os campos a seguir.
@@ -182,7 +196,8 @@ cestou/
 ├── database/
 │   ├── schema.sql
 │   ├── 002-lista-pedidos.sql
-│   └── 003-estoque-localizacao.sql
+│   ├── 003-estoque-localizacao.sql
+│   └── 004-avaliacoes-lojas.sql
 ├── docs/
 │   ├── prints/
 │   │   ├── 01_produtos_cadastrados.png
@@ -270,9 +285,18 @@ npm ci
 
 ### 2. Criar o banco de dados
 
-No MySQL Workbench, execute `database/schema.sql`, `database/002-lista-pedidos.sql` e `database/003-estoque-localizacao.sql`, nessa ordem. Use a mesma sequência para atualizar instalações existentes.
+No MySQL Workbench, execute os seguintes arquivos, nesta ordem:
 
-Os scripts criam ou atualizam o banco `cestou_p2` e podem ser reaplicados.
+1. `database/schema.sql`
+2. `database/002-lista-pedidos.sql`
+3. `database/003-estoque-localizacao.sql`
+4. `database/004-avaliacoes-lojas.sql`
+
+Use a mesma sequência para atualizar instalações existentes.
+
+Os scripts criam ou atualizam o banco `cestou_p2`.
+
+A migração `004-avaliacoes-lojas.sql` cria a tabela de avaliações e acrescenta os campos de horário de funcionamento, formas de pagamento, retirada e entrega à tabela de contas.
 
 Para conferir:
 
@@ -280,21 +304,26 @@ Para conferir:
 USE cestou_p2;
 SHOW TABLES;
 DESCRIBE produtos;
+DESCRIBE contas;
+DESCRIBE avaliacoes;
 ```
 
-Também é possível executar o script pelo cliente MySQL no terminal:
+Também é possível executar os scripts pelo cliente MySQL no terminal:
 
 ```bash
 mysql -u root -p
 ```
 
-Dentro do MySQL, utilize o comando SOURCE com o caminho correspondente ao arquivo no computador:
+Dentro do MySQL, utilize o comando SOURCE com o caminho correspondente aos arquivos no computador:
 
 ```sql
 SOURCE C:/Projetos/Cestou/database/schema.sql;
 SOURCE C:/Projetos/Cestou/database/002-lista-pedidos.sql;
 SOURCE C:/Projetos/Cestou/database/003-estoque-localizacao.sql;
+SOURCE C:/Projetos/Cestou/database/004-avaliacoes-lojas.sql;
 ```
+
+
 
 ### 3. Configurar as variáveis de ambiente
 
