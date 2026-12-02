@@ -1,0 +1,297 @@
+
+/* ===== TELA DETALHES DA LOJA ===== */
+
+.detalhes-loja-pagina {
+    background: #fff3e5;
+    min-height: 100vh;
+    padding: 30px max(5%, calc((100% - 1170px) / 2)) 50px;
+    color: #142b4d;
+    font-family: Arial, sans-serif;
+}
+
+/* Voltar */
+
+.voltar-comparacao {
+    display: inline-block;
+    color: #164b9b;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 25px;
+}
+
+/* Destaque da loja */
+
+.loja-destaque {
+    background: #164b9b;
+    color: white;
+    border-radius: 14px;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.loja-sigla {
+    width: 58px;
+    height: 58px;
+    background: #fff0bd;
+    color: #142b4d;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.loja-destaque-info {
+    flex: 1;
+}
+
+.loja-destaque-info h1 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.loja-destaque-info p {
+    margin: 0;
+    font-size: 13px;
+    color: #e3edff;
+}
+
+.estrela {
+    color: #ffdc73;
+    font-size: 18px;
+}
+
+.botao-whatsapp {
+    background: white;
+    color: #164b9b;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: 700;
+}
+
+/* Conteúdo */
+
+.detalhes-loja-conteudo {
+    display: grid;
+    grid-template-columns: 0.85fr 1.5fr;
+    gap: 25px;
+    align-items: start;
+}
+
+.informacoes-loja,
+.produtos-loja,
+.avaliacoes-loja {
+    background: white;
+    border: 1px solid #e2ded8;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.detalhes-loja-pagina h2 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 22px;
+}
+
+/* Informações */
+
+.informacao-item {
+    display: flex;
+    gap: 13px;
+    margin-bottom: 23px;
+}
+
+.informacao-item:last-child {
+    margin-bottom: 0;
+}
+
+.informacao-icone {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    background: #edf3ff;
+    color: #164b9b;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.informacao-item strong {
+    font-size: 14px;
+}
+
+.informacao-item p {
+    color: #536174;
+    font-size: 13px;
+    margin: 6px 0 0;
+    line-height: 1.5;
+}
+
+/* Produtos */
+
+.coluna-produtos-avaliacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.produto-loja {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 0;
+    border-bottom: 1px solid #eeeae5;
+}
+
+.produto-loja:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.produto-icone {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    background: #fff0bd;
+    color: #142b4d;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.produto-informacoes {
+    flex: 1;
+    min-width: 0;
+}
+
+.produto-informacoes strong {
+    font-size: 14px;
+}
+
+.produto-informacoes p {
+    font-size: 11px;
+    color: #697586;
+    margin: 6px 0 0;
+}
+
+.produto-preco {
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.botao-pedir {
+    background: #164b9b;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.produto-estoque {
+    background: #e8f5e9;
+    color: #28743b;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Avaliações */
+
+.avaliacoes-conteudo {
+    display: flex;
+    align-items: flex-start;
+    gap: 30px;
+}
+
+.avaliacao-nota {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 130px;
+}
+
+.avaliacao-nota strong {
+    font-size: 36px;
+    color: #142b4d;
+}
+
+.avaliacao-nota span {
+    font-size: 12px;
+    color: #697586;
+}
+
+.avaliacao-comentario strong {
+    font-size: 14px;
+}
+
+.avaliacao-comentario p {
+    font-size: 12px;
+    color: #697586;
+    margin: 6px 0;
+}
+
+.avaliacao-comentario .comentario-texto {
+    color: #39485c;
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
+/* Responsividade */
+
+@media (max-width: 850px) {
+    .detalhes-loja-conteudo {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .detalhes-loja-pagina {
+        padding: 25px 15px;
+    }
+
+    .loja-destaque {
+        flex-wrap: wrap;
+        padding: 18px;
+    }
+
+    .loja-destaque-info h1 {
+        font-size: 19px;
+    }
+
+    .botao-whatsapp {
+        width: 100%;
+    }
+
+    .produto-loja {
+        flex-wrap: wrap;
+    }
+
+    .produto-informacoes {
+        width: calc(100% - 60px);
+    }
+
+    .produto-preco {
+        margin-left: 55px;
+    }
+
+    .avaliacoes-conteudo {
+        flex-direction: column;
+        gap: 18px;
+    }
+}

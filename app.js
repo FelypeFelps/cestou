@@ -6,6 +6,7 @@ const homeRoutes = require('./src/routes/homeRoutes');
 const produtoRoutes = require('./src/routes/produtoRoutes');
 const comparacaoRoutes = require('./src/routes/comparacaoRoutes');
 const ondeTemRoutes = require('./src/routes/ondeTemRoutes');
+const detalhesLojaRoutes = require('./src/routes/detalhesLojaRoutes');
 
 
 const app = express();
@@ -21,6 +22,7 @@ app.use('/', homeRoutes);
 app.use('/produtos', produtoRoutes);
 app.use('/comparacao', comparacaoRoutes);
 app.use('/onde-tem', ondeTemRoutes);
+app.use('/detalhes-loja', detalhesLojaRoutes);
 
 app.listen(PORT, () => {
   console.log(`Cestou rodando em http://localhost:${PORT}`);

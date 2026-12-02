@@ -1,0 +1,148 @@
+
+<%- include('../components/header') %>
+
+<link rel="stylesheet" href="/css/detalhes-loja.css">
+
+<main class="detalhes-loja-pagina">
+
+    <a href="/comparacao" class="voltar-comparacao">
+        ← Voltar à comparação
+    </a>
+
+    <section class="loja-destaque">
+
+        <div class="loja-sigla">
+            <%= loja.sigla %>
+        </div>
+
+        <div class="loja-destaque-info">
+            <h1><%= loja.nome %></h1>
+
+            <p>
+                <span class="estrela">☆</span>
+                <%= loja.avaliacao %>
+                (<%= loja.totalAvaliacoes %> avaliações)
+                · <%= loja.distancia %> em linha reta
+            </p>
+        </div>
+
+        <button type="button" class="botao-whatsapp">
+            WhatsApp
+        </button>
+
+    </section>
+
+    <div class="detalhes-loja-conteudo">
+
+        <section class="informacoes-loja">
+
+            <h2>Informações da loja</h2>
+
+            <div class="informacao-item">
+                <span class="informacao-icone">⌖</span>
+                <div>
+                    <strong>Endereço</strong>
+                    <p><%= loja.endereco %></p>
+                </div>
+            </div>
+
+            <div class="informacao-item">
+                <span class="informacao-icone">◷</span>
+                <div>
+                    <strong>Horário</strong>
+                    <p><%= loja.horario %></p>
+                </div>
+            </div>
+
+            <div class="informacao-item">
+                <span class="informacao-icone">▤</span>
+                <div>
+                    <strong>Formas de pagamento</strong>
+                    <p><%= loja.pagamento %></p>
+                </div>
+            </div>
+
+            <div class="informacao-item">
+                <span class="informacao-icone">◇</span>
+                <div>
+                    <strong>Recebimento</strong>
+                    <p><%= loja.recebimento %></p>
+                </div>
+            </div>
+
+        </section>
+
+        <div class="coluna-produtos-avaliacoes">
+
+            <section class="produtos-loja">
+
+                <h2>Produtos</h2>
+
+                <% loja.produtos.forEach(produto => { %>
+
+                    <article class="produto-loja">
+
+                        <div class="produto-icone">♧</div>
+
+                        <div class="produto-informacoes">
+                            <strong><%= produto.nome %></strong>
+                            <p>
+                                <%= produto.marca %> ·
+                                <%= produto.embalagem %> ·
+                                Atualizado <%= produto.atualizado.toLowerCase() %>
+                            </p>
+                        </div>
+
+                        <strong class="produto-preco">
+                            R$ <%= produto.preco.toFixed(2).replace('.', ',') %>
+                        </strong>
+
+                        <% if (produto.nome === 'Arroz branco Tipo 1') { %>
+                            <button type="button" class="botao-pedir">
+                                Pedir →
+                            </button>
+                        <% } else { %>
+                            <span class="produto-estoque">
+                                Em estoque
+                            </span>
+                        <% } %>
+
+                    </article>
+
+                <% }) %>
+
+            </section>
+
+            <section class="avaliacoes-loja">
+
+                <h2>Avaliações de quem comprou</h2>
+
+                <div class="avaliacoes-conteudo">
+
+                    <div class="avaliacao-nota">
+                        <strong><%= loja.avaliacao.replace(',', ',') %></strong>
+                        <span><%= loja.totalAvaliacoes %> avaliações</span>
+                    </div>
+
+                    <div class="avaliacao-comentario">
+                        <strong><%= loja.avaliacaoCliente.nome %></strong>
+                        <p>
+                            Pedido concluído ·
+                            <%= loja.avaliacaoCliente.nota %>
+                        </p>
+                        <p class="comentario-texto">
+                            <%= loja.avaliacaoCliente.comentario %>
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</main>
+
+<%- include('../components/footer') %>
