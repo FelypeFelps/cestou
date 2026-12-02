@@ -1,5 +1,7 @@
+
 const lista = require('../models/listaModel');
 const pedidos = require('../models/pedidoModel');
+const avaliacoes = require('../models/avaliacaoModel');
 const { idValido } = require('./listaController');
 
 const rotulos = {
@@ -62,8 +64,18 @@ exports.exibir = async (req, res) => {
     const pedido = idValido(id) ? await pedidos.buscar(req.conta, id) : null;
     if (!pedido) return res.status(404).send('Pedido não encontrado.');
 
+    const [itens, avaliacao] = await Promise.all([
+        pedidos.listarItens(id),
+        pedido.status === 'concluido'
+            ? avaliacoes.buscarPorPedido(id)
+            : Promise.resolve(null)
+    ]);
+
     res.render('pedidos/detalhes', {
-        pedido, itens: await pedidos.listarItens(id), rotulos,
+        pedido,
+        itens,
+        rotulos,
+        avaliacao,
         proximos: req.conta.tipo === 'loja' ? proximosStatus(pedido) : []
     });
 };
