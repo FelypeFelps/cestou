@@ -1,0 +1,306 @@
+
+/* ===== COMPARAÇÃO DE PREÇOS ===== */
+
+.comparacao-pagina {
+    background: #fff3e5;
+    min-height: 100vh;
+    padding: 30px max(5%, calc((100% - 1170px) / 2)) 50px;
+    color: #142b4d;
+    font-family: Arial, sans-serif;
+}
+
+.comparacao-pagina h1 {
+    font-size: 38px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.comparacao-subtitulo {
+    color: #536174;
+    margin-bottom: 20px;
+}
+
+/* Busca */
+
+.comparacao-busca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.comparacao-busca input {
+    flex: 1;
+    max-width: 535px;
+    height: 47px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    padding: 0 16px;
+    background: white;
+}
+
+.comparacao-busca button,
+.comparacao-filtros button {
+    height: 43px;
+    padding: 0 25px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    background: white;
+    color: #142b4d;
+    font-weight: 600;
+}
+
+.comparacao-busca button:not(.botao-mapa),
+.comparacao-filtros .filtro-ativo {
+    background: #164b9b;
+    color: white;
+    border-color: #164b9b;
+}
+
+.comparacao-busca .botao-mapa {
+    margin-left: auto;
+}
+
+/* Produto */
+
+.produto-destaque {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: #e8f0ff;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0 25px;
+}
+
+.produto-icone {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff2bd;
+    border-radius: 12px;
+    font-size: 30px;
+}
+
+.produto-destaque h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.produto-destaque p {
+    color: #536174;
+    margin: 0;
+}
+
+.botao-lista {
+    margin-left: auto;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    padding: 12px 20px;
+    font-weight: 600;
+    color: #142b4d;
+}
+
+/* Filtros */
+
+.comparacao-organizacao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.comparacao-organizacao h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.comparacao-filtros {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.comparacao-filtros span {
+    margin-right: 8px;
+    color: #536174;
+}
+
+/* Tabela */
+
+.tabela-comparacao {
+    background: white;
+    border: 1px solid #dedede;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.tabela-cabecalho,
+.linha-comparacao {
+    display: grid;
+    grid-template-columns: 2.2fr 0.8fr 0.9fr 1.1fr 0.7fr 0.9fr;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+}
+
+.tabela-cabecalho {
+    color: #536174;
+    font-size: 12px;
+    font-weight: 700;
+    border-bottom: 1px solid #ddd;
+}
+
+.linha-comparacao {
+    min-height: 80px;
+    border-bottom: 1px solid #ddd;
+    font-size: 13px;
+}
+
+.linha-comparacao:last-child {
+    border-bottom: none;
+}
+
+.linha-comparacao:first-of-type {
+    background: #fffdf3;
+}
+
+/* Informações da loja */
+
+.loja-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.loja-sigla {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #e8f0ff;
+    font-weight: 700;
+}
+
+.linha-comparacao:nth-child(3) .loja-sigla {
+    background: #fff2bd;
+}
+
+.linha-comparacao:nth-child(4) .loja-sigla {
+    background: #e5f4eb;
+}
+
+.loja-info strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.loja-info small {
+    color: #536174;
+    font-size: 12px;
+}
+
+/* Preços e estoque */
+
+.preco-info strong {
+    display: block;
+    font-size: 19px;
+    color: #142b4d;
+}
+
+.preco-info small {
+    color: #795d32;
+    font-weight: 600;
+}
+
+.status-estoque,
+.status-indisponivel {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.status-estoque {
+    color: #276344;
+    background: #e5f4eb;
+}
+
+.status-indisponivel {
+    color: #984b42;
+    background: #fae9e5;
+}
+
+/* Botão ver loja */
+
+.botao-ver-loja {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    padding: 10px;
+    color: #142b4d;
+    font-weight: 600;
+}
+
+/* Responsividade */
+
+@media (max-width: 900px) {
+    .comparacao-organizacao {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .comparacao-filtros {
+        flex-wrap: wrap;
+    }
+
+    .tabela-comparacao {
+        overflow-x: auto;
+    }
+
+    .tabela-cabecalho,
+    .linha-comparacao {
+        min-width: 950px;
+    }
+}
+
+@media (max-width: 576px) {
+    .comparacao-pagina {
+        padding: 25px 15px;
+    }
+
+    .comparacao-pagina h1 {
+        font-size: 29px;
+    }
+
+    .comparacao-busca {
+        flex-wrap: wrap;
+    }
+
+    .comparacao-busca input {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .comparacao-busca .botao-mapa {
+        margin-left: 0;
+    }
+
+    .produto-destaque {
+        flex-wrap: wrap;
+    }
+
+    .botao-lista {
+        margin-left: 0;
+    }
+}

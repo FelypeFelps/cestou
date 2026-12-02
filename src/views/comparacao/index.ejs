@@ -1,0 +1,110 @@
+<%- include('../components/header') %>
+
+<link rel="stylesheet" href="/css/comparacao.css">
+
+<main class="comparacao-pagina">
+
+    <h1>Comparar preços</h1>
+    <p class="comparacao-subtitulo">
+        Confira o preço do mesmo produto em cada mercadinho.
+    </p>
+
+    <div class="comparacao-busca">
+        <input type="text" value="Arroz 5 kg" aria-label="Buscar produto">
+        <button type="button">Buscar</button>
+        <button type="button" class="botao-mapa">♧ Ver no mapa</button>
+    </div>
+
+    <section class="produto-destaque">
+        <div class="produto-icone">🛒</div>
+
+        <div>
+            <h2><%= comparacao.nome %></h2>
+            <p>Tio João · <%= comparacao.embalagem %></p>
+        </div>
+
+        <button type="button" class="botao-lista">
+            + Adicionar à lista
+        </button>
+    </section>
+
+    <div class="comparacao-organizacao">
+        <h2>3 mercadinhos</h2>
+
+        <div class="comparacao-filtros">
+            <span>Ordenar por</span>
+            <button type="button" class="filtro-ativo">Menor preço</button>
+            <button type="button">Mais perto</button>
+            <button type="button">Mais bem avaliadas</button>
+        </div>
+    </div>
+
+    <section class="tabela-comparacao">
+
+        <div class="tabela-cabecalho">
+            <span>Mercadinho</span>
+            <span>Preço</span>
+            <span>Disponibilidade</span>
+            <span>Preço atualizado</span>
+            <span>Distância</span>
+            <span></span>
+        </div>
+
+        <% const detalhes = [
+            { sigla: 'SJ', avaliacao: '4,9 (212 avaliações)', atualizado: 'Hoje às 09:45', distancia: '650 m' },
+            { sigla: 'BP', avaliacao: '4,7 (158 avaliações)', atualizado: 'Hoje às 08:20', distancia: '450 m' },
+            { sigla: 'SR', avaliacao: '4,2 (64 avaliações)', atualizado: 'Ontem às 17:30', distancia: '1,8 km' }
+        ]; %>
+
+        <% comparacao.ofertas.forEach((oferta, indice) => { %>
+
+            <div class="linha-comparacao">
+
+                <div class="loja-info">
+                    <div class="loja-sigla"><%= detalhes[indice].sigla %></div>
+
+                    <div>
+                        <strong><%= oferta.loja %></strong>
+                        <small>☆ <%= detalhes[indice].avaliacao %></small>
+                    </div>
+                </div>
+
+                <div class="preco-info">
+                    <% if (oferta.preco !== null) { %>
+                        <strong>
+                            R$ <%= oferta.preco.toFixed(2).replace('.', ',') %>
+                        </strong>
+
+                        <% if (oferta.preco === comparacao.menorPreco) { %>
+                            <small>Menor preço</small>
+                        <% } %>
+                    <% } else { %>
+                        <strong>—</strong>
+                    <% } %>
+                </div>
+
+                <div>
+                    <% if (oferta.preco !== null) { %>
+                        <span class="status-estoque">Em estoque</span>
+                    <% } else { %>
+                        <span class="status-indisponivel">Sem estoque</span>
+                    <% } %>
+                </div>
+
+                <span><%= detalhes[indice].atualizado %></span>
+
+                <span><%= detalhes[indice].distancia %></span>
+
+                <button type="button" class="botao-ver-loja">
+                    Ver loja →
+                </button>
+
+            </div>
+
+        <% }) %>
+
+    </section>
+
+</main>
+
+<%- include('../components/footer') %>
