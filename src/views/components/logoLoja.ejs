@@ -1,0 +1,8 @@
+<span class="<%= classe %> position-relative flex-shrink-0 overflow-hidden" aria-hidden="true">
+    <%= loja.loja_nome.trim().split(/\s+/).slice(0, 2).map(parte => Array.from(parte)[0]).join('').toLocaleUpperCase('pt-BR') %>
+    <% if (loja.loja_logo) { %>
+        <img src="<%= loja.loja_logo %>" alt=""
+            class="position-absolute top-0 start-0 w-100 h-100 object-fit-contain bg-white opacity-0"
+            loading="lazy" referrerpolicy="no-referrer" onload="this.classList.remove('opacity-0')">
+    <% } %>
+</span>

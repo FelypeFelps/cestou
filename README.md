@@ -2,13 +2,13 @@
 
 Projeto acadêmico de Programação Web II. O Cestou propõe facilitar a comparação de preços e a localização de produtos nos mercadinhos da cidade, valorizando o comércio local.
 
-Esta versão corresponde à **segunda etapa (P2)**, que acrescenta à estrutura da P1 a integração com MySQL, o CRUD de produtos, validações, pesquisa, testes automatizados e novas telas da área do cliente.
+Esta versão integra o MySQL para contas de pessoa e loja, gerenciamento de produtos e comparação de preços publicados pelos estabelecimentos.
 
 ## Problema e proposta
 
 Quem compra em mercadinhos e pequenos comércios do bairro não tem uma forma fácil de saber onde um produto está mais barato: é preciso ir de loja em loja ou perguntar. Ao mesmo tempo, muitos desses comerciantes não têm presença na internet e acabam perdendo clientes para as grandes redes.
 
-A proposta do Cestou é reunir produtos, preços e disponibilidade dos comércios locais em um só lugar. Nas próximas etapas, o consumidor poderá pesquisar e comparar produtos, enquanto o lojista poderá cadastrar e atualizar as informações da sua loja.
+A proposta do Cestou é reunir produtos e preços dos comércios locais em um só lugar. O consumidor pode pesquisar e comparar as ofertas publicadas, e cada lojista gerencia seus próprios produtos.
 
 ## Integrantes e responsabilidades
 
@@ -37,9 +37,16 @@ A proposta do Cestou é reunir produtos, preços e disponibilidade dos comércio
 
 ## Funcionalidades implementadas
 
+### Contas de pessoa e loja
+
+- Cadastro e login com escolha do tipo de conta.
+- Perfil da loja com nome e campos opcionais para a URL do logo, bairro, endereço e WhatsApp.
+- Sessões locais com duração de até 12 horas. Reiniciar o servidor encerra as sessões, e as contas ficam salvas no MySQL.
+
 ### Gerenciamento de produtos
 
-- Cadastro de produtos no MySQL.
+- Cadastro de produtos com nome, marca, embalagem, preço e descrição opcional.
+- Edição e exclusão disponíveis para a loja proprietária de cada produto.
 - Listagem dos produtos cadastrados.
 - Edição dos dados de um produto.
 - Exclusão com confirmação.
@@ -60,33 +67,22 @@ A proposta do Cestou é reunir produtos, preços e disponibilidade dos comércio
 ### Área do cliente
 
 - Página inicial com exemplo de comparação de preços.
-- Tela de comparação de preços.
-- Tela Onde tem?, apresentando estabelecimentos com produtos disponíveis.
-- Tela de detalhes da loja, apresentando informações do estabelecimento e exemplos de produtos.
+- Comparação das ofertas cadastradas para produtos com o mesmo nome, marca e embalagem, com destaque para o menor preço.
+- Tela Onde tem?, com busca por produto ou loja e filtro por bairro.
+- Detalhes da loja com as ofertas publicadas e atalhos de mapa e WhatsApp quando há endereço ou número cadastrado.
 - Cabeçalho, menu e rodapé compartilhados.
 - Layout responsivo utilizando Bootstrap e CSS.
 
-As telas da área do cliente utilizam dados ilustrativos. O CRUD de produtos utiliza registros reais armazenados no MySQL.
+A página inicial mantém um exemplo com preços ilustrativos. As telas de busca, comparação e detalhes exibem os dados do MySQL.
 
 ## Funcionalidades previstas
 
-O sistema completo ainda não está implementado. Entre as funcionalidades previstas estão:
-
-- Cadastro e gerenciamento de estabelecimentos.
-- Relacionamento entre produtos e estabelecimentos.
-- Gerenciamento de preços e disponibilidade.
-- Comparação de preços utilizando dados reais.
-- Pesquisa de produtos na área do cliente.
-- Autenticação de usuários.
 - Lista de compras e pedidos.
-- Painel administrativo do lojista.
-- Integração com mapas e localização.
-
-Alguns links, filtros e botões das telas ilustrativas ainda não possuem ações implementadas.
+- Estoque por produto e localização por distância.
 
 ## Banco de dados
 
-Nesta etapa, utilizamos o banco `cestou_p2` e a tabela provisória `produtos`.
+O banco `cestou_p2` usa as tabelas `contas` e `produtos`. A tabela `contas` guarda o tipo da conta, o e-mail único, a senha em hash e os dados públicos da loja. A tabela `produtos` contém os campos a seguir.
 
 | Campo | Tipo | Restrição |
 |---|---|---|
@@ -94,10 +90,13 @@ Nesta etapa, utilizamos o banco `cestou_p2` e a tabela provisória `produtos`.
 | nome | VARCHAR(150) | NOT NULL |
 | marca | VARCHAR(100) | NOT NULL |
 | embalagem | VARCHAR(50) | NOT NULL |
+| loja_id | INT | Referência a `contas.id` |
+| preco | DECIMAL(10,2) | Preço em reais |
+| descricao | VARCHAR(255) | Opcional |
 
 O script de criação do banco está disponível em [database/schema.sql](database/schema.sql).
 
-Os campos de preço e estoque não fazem parte desta tabela provisória, pois futuramente dependerão do estabelecimento que comercializa o produto.
+Ao reaplicar o script em uma instalação anterior, os produtos existentes continuam na listagem pública. A comparação apresenta as ofertas com preço publicadas pelas lojas.
 
 A conexão com o MySQL é centralizada no arquivo `src/models/conexao.js`, utilizando um pool de conexões e variáveis de ambiente.
 
@@ -116,11 +115,11 @@ O arquivo `produtoModel.js` contém as seguintes funções:
 
 | Função | Finalidade |
 |---|---|
-| listar() | Retorna os produtos em ordem alfabética. |
-| buscarPorId(id) | Consulta um produto pelo identificador. |
-| cadastrar(produto) | Insere um produto no banco. |
-| atualizar(id, produto) | Atualiza os dados de um produto. |
-| excluir(id) | Remove um produto do banco. |
+| listar(lojaId) | Retorna os produtos em ordem alfabética, com filtro opcional por loja. |
+| buscarPorId(id, lojaId) | Consulta um produto da loja pelo identificador. |
+| cadastrar(produto, lojaId) | Insere um produto vinculado à loja. |
+| atualizar(id, produto, lojaId) | Atualiza um produto da loja. |
+| excluir(id, lojaId) | Remove um produto da loja. |
 | obterComparacao() | Retorna dados ilustrativos de comparação de preços. |
 
 O componente `header.ejs` abre o documento HTML, carrega os estilos compartilhados e inclui o menu de navegação. O componente `footer.ejs` apresenta o rodapé, carrega o JavaScript do Bootstrap e encerra o documento HTML.
@@ -148,9 +147,13 @@ O Controller recebe o resultado do Model e renderiza uma View ou redireciona o u
 | Método | Rota | Finalidade |
 |---|---|---|
 | GET | / | Página inicial |
-| GET | /comparacao | Comparação ilustrativa de preços |
-| GET | /onde-tem | Disponibilidade ilustrativa de produtos |
-| GET | /detalhes-loja | Detalhes ilustrativos da loja |
+| GET | /comparacao | Pesquisa e comparação de ofertas publicadas |
+| GET | /onde-tem | Busca de lojas e filtro por bairro |
+| GET | /detalhes-loja/:id | Perfil público e ofertas de uma loja |
+| GET | /conta | Perfil da conta atual |
+| GET, POST | /conta/cadastro | Cadastro de pessoa ou loja |
+| GET, POST | /conta/entrar | Login |
+| POST | /conta/sair | Logout |
 | GET | /produtos | Listar produtos |
 | GET | /produtos/cadastrar | Exibir formulário de cadastro |
 | POST | /produtos/cadastrar | Cadastrar produto |
@@ -189,15 +192,21 @@ cestou/
 │   └── js/
 ├── src/
 │   ├── controllers/
+│   │   ├── contaController.js
 │   │   ├── comparacaoController.js
 │   │   ├── detalhesLojaController.js
 │   │   ├── homeController.js
 │   │   ├── ondeTemController.js
 │   │   └── produtoController.js
+│   ├── middlewares/
+│   │   └── contaSessao.js
 │   ├── models/
 │   │   ├── conexao.js
+│   │   ├── contaModel.js
+│   │   ├── lojaModel.js
 │   │   └── produtoModel.js
 │   ├── routes/
+│   │   ├── contaRoutes.js
 │   │   ├── comparacaoRoutes.js
 │   │   ├── detalhesLojaRoutes.js
 │   │   ├── homeRoutes.js
@@ -211,7 +220,12 @@ cestou/
 │       ├── components/
 │       │   ├── header.ejs
 │       │   ├── menu.ejs
-│       │   └── footer.ejs
+│       │   ├── footer.ejs
+│       │   └── logoLoja.ejs
+│       ├── conta/
+│       │   ├── cadastro.ejs
+│       │   ├── entrar.ejs
+│       │   └── perfil.ejs
 │       ├── detalhes-loja/
 │       │   └── index.ejs
 │       ├── onde-tem/
@@ -219,6 +233,7 @@ cestou/
 │       └── produtos/
 │           ├── index.ejs
 │           ├── cadastro.ejs
+│           ├── campos.ejs
 │           └── editar.ejs
 └── test/
     └── produtoModel.test.js
@@ -247,7 +262,7 @@ npm ci
 
 Abra o arquivo `database/schema.sql` no MySQL Workbench e execute todo o script.
 
-O script criará o banco `cestou_p2` e a tabela `produtos`.
+O script cria ou atualiza o banco `cestou_p2`. Se você já tem uma instalação anterior, execute o script completo novamente antes de iniciar a aplicação.
 
 Para conferir:
 
@@ -305,7 +320,9 @@ Acesse:
 - Produtos: http://localhost:3000/produtos
 - Comparação: http://localhost:3000/comparacao
 - Onde tem?: http://localhost:3000/onde-tem
-- Detalhes da loja: http://localhost:3000/detalhes-loja
+- Cadastro de conta: http://localhost:3000/conta/cadastro
+- Login: http://localhost:3000/conta/entrar
+- Detalhes da loja: use **Ver loja** nos resultados de busca ou comparação
 
 Para encerrar o servidor, pressione `Ctrl+C`.
 
@@ -354,8 +371,8 @@ Esses testes não executam consultas SQL nem substituem os testes de integraçã
 
 Para verificar o funcionamento integrado:
 
-1. Acesse a listagem de produtos.
-2. Cadastre produtos com nome, marca e embalagem.
+1. Crie uma conta de loja, entre nela e abra **Meus produtos**.
+2. Cadastre produtos com nome, marca, embalagem e preço.
 3. Confira a ordenação alfabética.
 4. Pesquise produtos pelo nome, marca ou embalagem.
 5. Verifique o contador de registros.
@@ -363,8 +380,9 @@ Para verificar o funcionamento integrado:
 7. Tente cadastrar produtos com campos vazios ou apenas espaços.
 8. Teste uma URL de edição com identificador inválido.
 9. Cancele uma exclusão e depois confirme a exclusão de um produto de teste.
-10. Reinicie o servidor e confira a persistência dos registros.
-11. Verifique a navegação entre as páginas implementadas.
+10. Crie uma segunda conta de loja e publique o mesmo produto com outro preço. Em **Comparar preços**, confira se o menor valor fica destacado.
+11. Entre como pessoa, pesquise uma oferta e abra os detalhes da loja. Confira também o filtro por bairro.
+12. Reinicie o servidor e confira a persistência das contas e dos produtos.
 
 Para consultar os registros diretamente no MySQL:
 
@@ -372,7 +390,7 @@ Para consultar os registros diretamente no MySQL:
 SELECT * FROM cestou_p2.produtos;
 ```
 
-## Capturas de tela do CRUD
+## Capturas de tela do CRUD na P2
 
 ### Listagem de produtos
 

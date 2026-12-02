@@ -1,0 +1,51 @@
+<%- include('../components/header') %>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <h1 class="h3 mb-4">Minha conta</h1>
+
+            <% if (conta.tipo === 'loja') { %>
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <%- include('../components/logoLoja', { loja: conta, classe: 'conta-logo' }) %>
+                    <h2 class="h5 mb-0"><%= conta.loja_nome %></h2>
+                </div>
+            <% } %>
+
+            <dl class="row mb-3">
+                <dt class="col-sm-4">Tipo de conta</dt>
+                <dd class="col-sm-8"><%= conta.tipo === 'loja' ? 'Loja' : 'Pessoa' %></dd>
+                <dt class="col-sm-4">Nome</dt>
+                <dd class="col-sm-8"><%= conta.nome %></dd>
+                <dt class="col-sm-4">E-mail</dt>
+                <dd class="col-sm-8 text-break"><%= conta.email %></dd>
+                <% if (conta.loja_bairro) { %>
+                    <dt class="col-sm-4">Bairro</dt>
+                    <dd class="col-sm-8"><%= conta.loja_bairro %></dd>
+                <% } %>
+                <% if (conta.loja_endereco) { %>
+                    <dt class="col-sm-4">Endereço</dt>
+                    <dd class="col-sm-8"><%= conta.loja_endereco %></dd>
+                <% } %>
+                <% if (conta.loja_whatsapp) { %>
+                    <dt class="col-sm-4">WhatsApp</dt>
+                    <dd class="col-sm-8">+<%= conta.loja_whatsapp %></dd>
+                <% } %>
+            </dl>
+
+            <div class="d-flex flex-wrap gap-2">
+                <% if (conta.tipo === 'loja') { %>
+                    <a href="/produtos" class="btn btn-warning">Gerenciar produtos</a>
+                    <a href="/detalhes-loja/<%= conta.id %>" class="btn btn-outline-secondary">Ver minha loja</a>
+                <% } else { %>
+                    <a href="/comparacao" class="btn btn-warning">Comparar preços</a>
+                <% } %>
+                <form action="/conta/sair" method="POST">
+                    <button type="submit" class="btn btn-outline-secondary">Sair</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<%- include('../components/footer') %>

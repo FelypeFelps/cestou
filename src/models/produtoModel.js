@@ -1,47 +1,54 @@
 
 const conexao = require('./conexao');
 
-async function listar() {
+async function listar(lojaId = null) {
+    const filtro = lojaId === null ? '' : 'WHERE p.loja_id = ?';
+    const parametros = lojaId === null ? [] : [lojaId];
     const [produtos] = await conexao.execute(
-        'SELECT * FROM produtos ORDER BY nome, marca, id'
+        `SELECT p.id, p.nome, p.marca, p.embalagem, p.preco, p.loja_id, c.loja_nome
+         FROM produtos p LEFT JOIN contas c ON c.id = p.loja_id
+         ${filtro}
+         ORDER BY p.nome, p.marca, p.id`,
+        parametros
     );
 
     return produtos;
 }
 
-async function buscarPorId(id) {
+async function buscarPorId(id, lojaId) {
     const [produtos] = await conexao.execute(
-        'SELECT * FROM produtos WHERE id = ?',
-        [id]
+        'SELECT id, nome, marca, embalagem, preco, descricao FROM produtos WHERE id = ? AND loja_id = ?',
+        [id, lojaId]
     );
 
     return produtos[0] || null;
 }
 
-async function cadastrar(produto) {
+async function cadastrar(produto, lojaId) {
     const [resultado] = await conexao.execute(
-        'INSERT INTO produtos (nome, marca, embalagem) VALUES (?, ?, ?)',
-        [produto.nome, produto.marca, produto.embalagem]
+        `INSERT INTO produtos (nome, marca, embalagem, preco, descricao, loja_id)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [produto.nome, produto.marca, produto.embalagem, produto.preco.replace(',', '.'),
+            produto.descricao || null, lojaId]
     );
-
     return resultado.insertId;
 }
 
-async function atualizar(id, produto) {
+async function atualizar(id, produto, lojaId) {
     const [resultado] = await conexao.execute(
-        'UPDATE produtos SET nome = ?, marca = ?, embalagem = ? WHERE id = ?',
-        [produto.nome, produto.marca, produto.embalagem, id]
+        `UPDATE produtos SET nome = ?, marca = ?, embalagem = ?, preco = ?, descricao = ?
+         WHERE id = ? AND loja_id = ?`,
+        [produto.nome, produto.marca, produto.embalagem, produto.preco.replace(',', '.'),
+            produto.descricao || null, id, lojaId]
     );
-
     return resultado.affectedRows;
 }
 
-async function excluir(id) {
+async function excluir(id, lojaId) {
     const [resultado] = await conexao.execute(
-        'DELETE FROM produtos WHERE id = ?',
-        [id]
+        'DELETE FROM produtos WHERE id = ? AND loja_id = ?',
+        [id, lojaId]
     );
-
     return resultado.affectedRows;
 }
 

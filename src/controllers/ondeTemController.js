@@ -1,15 +1,9 @@
+const lojaModel = require('../models/lojaModel');
 
-const produtoModel = require('../models/produtoModel');
+exports.exibir = async (req, res) => {
+    const busca = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 400) : '';
+    const bairro = typeof req.query.bairro === 'string' ? req.query.bairro.trim().slice(0, 100) : '';
+    const lojas = await lojaModel.listarLojas({ busca, bairro });
 
-exports.exibir = (req, res) => {
-    const comparacao = produtoModel.obterComparacao();
-
-    const lojas = comparacao.ofertas
-        .filter(oferta => oferta.preco !== null)
-        .sort((a, b) => a.preco - b.preco);
-
-    res.render('onde-tem/index', {
-        comparacao,
-        lojas
-    });
+    res.render('onde-tem/index', { busca, bairro, lojas, paginaAtual: 'onde-tem' });
 };

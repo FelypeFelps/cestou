@@ -1,8 +1,6 @@
 <%
-    // Página atual, para destacar o link no menu (ex.: 'comparar', 'onde-tem', 'lista', 'pedidos', 'produtos')
     const ativo = typeof paginaAtual !== 'undefined' ? paginaAtual : '';
-    // Usuário logado: mostra "Minha conta" em vez de "Entrar"
-    const logado = typeof usuario !== 'undefined' && usuario;
+    const usuarioAtual = typeof conta !== 'undefined' ? conta : null;
 %>
 <nav class="navbar navbar-expand-lg bg-white border-bottom">
     <div class="container">
@@ -35,19 +33,13 @@
                     <a class="nav-link px-3 rounded <%= ativo === 'onde-tem' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/onde-tem">Onde tem?</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link px-3 rounded <%= ativo === 'lista' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/lista">Minha lista</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link px-3 rounded <%= ativo === 'pedidos' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/pedidos">Meus pedidos</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link px-3 rounded <%= ativo === 'produtos' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/produtos">Produtos</a>
+                    <a class="nav-link px-3 rounded <%= ativo === 'produtos' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/produtos"><%= usuarioAtual?.tipo === 'loja' ? 'Meus produtos' : 'Produtos' %></a>
                 </li>
             </ul>
 
             <!-- Lado direito: bairro e conta -->
-            <div class="d-flex align-items-center gap-3">
-                <a class="nav-link d-flex align-items-center gap-1 small" href="#">
+            <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
+                <a class="nav-link d-flex align-items-center gap-1 small" href="/onde-tem#bairroLoja">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/>
                         <circle cx="12" cy="9" r="2.5"/>
@@ -55,10 +47,10 @@
                     Meu bairro
                 </a>
 
-                <% if (logado) { %>
+                <% if (usuarioAtual) { %>
                     <a class="btn btn-outline-secondary btn-sm px-3" href="/conta">Minha conta</a>
                 <% } else { %>
-                    <a class="btn btn-outline-secondary btn-sm px-3" href="/login">Entrar</a>
+                    <a class="btn btn-outline-secondary btn-sm px-3" href="/conta/entrar">Entrar</a>
                 <% } %>
             </div>
 

@@ -1,0 +1,49 @@
+<%- include('../components/header') %>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-5">
+            <h1 class="h3 mb-4">Entrar no Cestou</h1>
+
+            <% if (erro) { %>
+                <p class="alert alert-danger" role="alert"><%= erro %></p>
+            <% } %>
+
+            <form action="/conta/entrar" method="POST">
+                <div class="mb-3">
+                    <label for="tipo" class="form-label">Tipo de conta</label>
+                    <select id="tipo" name="tipo" class="form-select" required>
+                        <option value="pessoa" <%= dados.tipo !== 'loja' ? 'selected' : '' %>>Pessoa</option>
+                        <option value="loja" <%= dados.tipo === 'loja' ? 'selected' : '' %>>Loja</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">E-mail</label>
+                    <input type="email" class="form-control" id="email" name="email"
+                        value="<%= dados.email %>" maxlength="254" autocomplete="username" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="senha" class="form-label">Senha</label>
+                    <input type="password" class="form-control" id="senha" name="senha"
+                        maxlength="128" autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="btn btn-warning">Entrar</button>
+                <a id="linkCadastro" href="/conta/cadastro?tipo=<%= dados.tipo === 'loja' ? 'loja' : 'pessoa' %>" class="btn btn-outline-secondary">Criar conta</a>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script>
+    const tipoConta = document.getElementById('tipo');
+    const linkCadastro = document.getElementById('linkCadastro');
+
+    tipoConta.addEventListener('change', () => {
+        linkCadastro.href = '/conta/cadastro?tipo=' + tipoConta.value;
+    });
+</script>
+
+<%- include('../components/footer') %>

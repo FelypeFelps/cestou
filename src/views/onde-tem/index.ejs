@@ -1,121 +1,59 @@
-
 <%- include('../components/header') %>
 
 <link rel="stylesheet" href="/css/onde-tem.css">
 
 <main class="onde-tem-pagina">
-
     <h1>Onde tem?</h1>
+    <p class="onde-tem-subtitulo">Encontre lojas do bairro e consulte os produtos cadastrados.</p>
 
-    <p class="onde-tem-subtitulo">
-        Veja as lojas que têm o produto em estoque e a distância até elas.
-    </p>
+    <form action="/onde-tem" method="GET" class="onde-tem-busca flex-wrap align-items-end">
+        <div class="flex-grow-1">
+            <label for="buscaLojas" class="form-label">Produto ou loja</label>
+            <input class="form-control" id="buscaLojas" type="search" name="q" value="<%= busca %>"
+                maxlength="400" placeholder="Ex.: arroz ou nome da loja">
+        </div>
+        <div class="flex-grow-1">
+            <label for="bairroLoja" class="form-label">Bairro</label>
+            <input class="form-control" id="bairroLoja" type="search" name="bairro" value="<%= bairro %>"
+                maxlength="100" placeholder="Ex.: Centro">
+        </div>
+        <button class="btn" type="submit">Buscar</button>
+        <% if (busca || bairro) { %>
+            <a class="btn btn-outline-secondary" href="/onde-tem">Limpar filtros</a>
+        <% } %>
+    </form>
 
-    <div class="onde-tem-busca">
-        <input
-            type="text"
-            value="<%= comparacao.nome %> · Tio João · 5 kg"
-            aria-label="Buscar produto"
-        >
-        <button type="button">Buscar</button>
-    </div>
+    <section class="lista-lojas" aria-labelledby="tituloLojas">
+        <div class="lista-lojas-cabecalho">
+            <h2 id="tituloLojas"><%= lojas.length %> <%= lojas.length === 1 ? 'loja encontrada' : 'lojas encontradas' %></h2>
+        </div>
 
-    <div class="onde-tem-conteudo">
+        <% if (lojas.length === 0) { %>
+            <p class="alert alert-info">
+                <%= busca || bairro ? 'Nenhuma loja corresponde aos filtros.' : 'Ainda não há lojas cadastradas.' %>
+            </p>
+        <% } %>
 
-        <section class="lista-lojas">
-
-            <div class="lista-lojas-cabecalho">
-                <h2><%= lojas.length %> lojas com estoque</h2>
-                <p>Ordenadas por distância em linha reta</p>
-            </div>
-
-            <% const detalhes = [
-                { sigla: 'SJ', distancia: '650 m', atualizado: 'Hoje às 09:45' },
-                { sigla: 'BP', distancia: '450 m', atualizado: 'Hoje às 08:20' }
-            ]; %>
-
-            <% const lojasOrdenadas = [...lojas].sort((a, b) => {
-                const distancia = { 'Mercadinho Bom Preço': 450, 'Mercadinho São José': 650 };
-                return (distancia[a.loja] || 9999) - (distancia[b.loja] || 9999);
-            }); %>
-
-            <% lojasOrdenadas.forEach(loja => { %>
-
-                <% const detalhe = detalhes.find(d =>
-                    (loja.loja === 'Mercadinho São José' && d.sigla === 'SJ') ||
-                    (loja.loja === 'Mercadinho Bom Preço' && d.sigla === 'BP')
-                ); %>
-
-                <article class="loja-card">
-
-                    <div class="loja-card-informacoes">
-
-                        <div class="loja-card-sigla">
-                            <%= detalhe ? detalhe.sigla : 'LJ' %>
-                        </div>
-
-                        <div>
-                            <h3><%= loja.loja %></h3>
-
-                            <p>
-                                <%= detalhe ? detalhe.distancia : '' %>
-                                ·
-                                <%= detalhe ? detalhe.atualizado : '' %>
-                            </p>
-                        </div>
-
+        <% const filtros = new URLSearchParams();
+            if (busca) filtros.set('q', busca);
+            if (bairro) filtros.set('bairro', bairro);
+            const parametros = filtros.size ? '?' + filtros : '';
+        %>
+        <% for (const loja of lojas) { %>
+            <article class="loja-card">
+                <div class="loja-card-informacoes">
+                    <%- include('../components/logoLoja', { loja, classe: 'loja-card-sigla' }) %>
+                    <div class="text-break">
+                        <h3><%= loja.loja_nome %></h3>
+                        <p><%= [loja.loja_endereco, loja.loja_bairro].filter(Boolean).join(' · ') %></p>
                     </div>
-
-                    <div class="loja-card-preco">
-                        <strong>
-                            R$ <%= loja.preco.toFixed(2).replace('.', ',') %>
-                        </strong>
-
-                        <button type="button">
-                            Ver loja →
-                        </button>
-                    </div>
-
-                </article>
-
-            <% }) %>
-
-        </section>
-
-        <section class="mapa-ilustrativo">
-
-            <div class="mapa-area">
-
-                <div class="mapa-parque parque-um"></div>
-                <div class="mapa-parque parque-dois"></div>
-                <div class="mapa-rio"></div>
-
-                <div class="rua rua-um"></div>
-                <div class="rua rua-dois"></div>
-                <div class="rua rua-tres"></div>
-                <div class="rua rua-quatro"></div>
-                <div class="rua rua-cinco"></div>
-                <div class="rua rua-seis"></div>
-                <div class="rua rua-sete"></div>
-
-                <div class="marcador-preco marcador-um">
-                    R$ 26,49
                 </div>
-
-                <div class="marcador-preco marcador-dois">
-                    R$ 24,90
-                </div>
-
-                <div class="marcador-usuario"></div>
-
-            </div>
-
-            <span class="mapa-legenda">Mapa ilustrativo</span>
-
-        </section>
-
-    </div>
-
+                <a class="btn btn-outline-primary btn-sm text-nowrap"
+                    href="/detalhes-loja/<%= loja.id %><%= parametros %>"
+                    aria-label="Ver loja <%= loja.loja_nome %>">Ver loja</a>
+            </article>
+        <% } %>
+    </section>
 </main>
 
 <%- include('../components/footer') %>

@@ -8,11 +8,19 @@
                     <h1 id="home-title" class="home-title mb-4">
                         Compare preços nos <span>mercadinhos do bairro.</span>
                     </h1>
-                    <p class="home-description mb-0">
-                        O Cestou facilita a busca e a comparação de preços nos mercadinhos
-                        da cidade, permitindo que os consumidores encontrem produtos e
-                        consultem sua disponibilidade.
+                    <p class="home-description mb-4">
+                        Busque produtos e compare os preços informados pelos mercadinhos da cidade.
                     </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-warning" href="/comparacao">Comparar preços</a>
+                        <% if (typeof conta === 'undefined' || !conta) { %>
+                            <a class="btn btn-outline-light" href="/conta/cadastro?tipo=loja">Cadastrar minha loja</a>
+                        <% } else if (conta.tipo === 'loja') { %>
+                            <a class="btn btn-outline-light" href="/produtos">Meus produtos</a>
+                        <% } else { %>
+                            <a class="btn btn-outline-light" href="/onde-tem">Encontrar lojas</a>
+                        <% } %>
+                    </div>
                 </div>
 
                 <div class="col-lg-5">

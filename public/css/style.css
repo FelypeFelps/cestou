@@ -1,0 +1,10 @@
+.conta-logo {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: .75rem;
+    background-color: #fff0bd;
+    color: #142b4d;
+    font-weight: 700;
+}

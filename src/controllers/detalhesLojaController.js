@@ -1,44 +1,36 @@
+const lojaModel = require('../models/lojaModel');
 
-const produtoModel = require('../models/produtoModel');
+exports.redirecionar = (req, res) => {
+    res.redirect('/onde-tem');
+};
 
-exports.exibir = (req, res) => {
-    const comparacao = produtoModel.obterComparacao();
+exports.exibir = async (req, res) => {
+    const id = req.params.id;
+    if (!/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647) {
+        return res.status(404).render('detalhes-loja/index', { loja: null, paginaAtual: 'onde-tem' });
+    }
 
-    const loja = {
-        nome: 'Mercadinho São José',
-        sigla: 'SJ',
-        avaliacao: '4,9',
-        totalAvaliacoes: 212,
-        distancia: '650 m',
-        endereco: 'Rua das Flores, 120 · Centro',
-        horario: 'Seg. a sáb., 8h às 19h',
-        pagamento: 'Pix, cartão e dinheiro',
-        recebimento: 'Retirada na loja e entrega',
-        produtos: [
-            {
-                nome: 'Arroz branco Tipo 1',
-                marca: 'Tio João',
-                embalagem: '5 kg',
-                preco: 24.90,
-                atualizado: 'Hoje às 09:45'
-            },
-            {
-                nome: 'Feijão carioca',
-                marca: 'Kicaldo',
-                embalagem: '1 kg',
-                preco: 8.49,
-                atualizado: 'Hoje às 09:45'
-            }
-        ],
-        avaliacaoCliente: {
-            nome: 'Ana M.',
-            nota: '5 de 5',
-            comentario: 'Separei a compra e retirei no fim da tarde. Foi rápido.'
-        }
-    };
+    const loja = await lojaModel.buscarLoja(id);
+    if (!loja) {
+        return res.status(404).render('detalhes-loja/index', { loja: null, paginaAtual: 'onde-tem' });
+    }
 
-    res.render('detalhes-loja/index', {
-        comparacao,
-        loja
-    });
+    const produtos = await lojaModel.listarProdutosDaLoja(id);
+    const busca = new URLSearchParams();
+
+    if (typeof req.query.q === 'string' && req.query.q.length <= 400) {
+        busca.set('q', req.query.q);
+    }
+    if (typeof req.query.bairro === 'string' && req.query.bairro.length <= 100) {
+        busca.set('bairro', req.query.bairro);
+    }
+
+    const produtoId = req.query.produto;
+    const veioDaComparacao = typeof produtoId === 'string' && /^[1-9]\d{0,9}$/.test(produtoId)
+        && Number(produtoId) <= 2147483647;
+    const filtros = busca.size ? '?' + busca : '';
+    const voltar = veioDaComparacao ? '/comparacao?produto=' + produtoId : '/onde-tem' + filtros;
+    const textoVoltar = veioDaComparacao ? 'Voltar à comparação' : 'Voltar às lojas';
+
+    res.render('detalhes-loja/index', { loja, produtos, voltar, textoVoltar, paginaAtual: 'onde-tem' });
 };

@@ -2,8 +2,10 @@
 
 <main class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <h1 class="h3 mb-0">Produtos cadastrados</h1>
-        <a href="/produtos/cadastrar" class="btn btn-warning">Cadastrar produto</a>
+        <h1 class="h3 mb-0"><%= gerenciaLoja ? 'Meus produtos' : 'Produtos cadastrados' %></h1>
+        <% if (gerenciaLoja) { %>
+            <a href="/produtos/cadastrar" class="btn btn-warning">Cadastrar produto</a>
+        <% } %>
     </div>
 
     <p id="contadorProdutos" class="text-secondary" aria-live="polite">
@@ -29,6 +31,10 @@
                         <th scope="col">Nome</th>
                         <th scope="col">Marca</th>
                         <th scope="col">Embalagem</th>
+                        <% if (!gerenciaLoja) { %>
+                            <th scope="col">Loja</th>
+                        <% } %>
+                        <th scope="col">Preço</th>
                         <th scope="col">Ações</th>
                     </tr>
                 </thead>
@@ -39,12 +45,33 @@
                             <td><%= produto.nome %></td>
                             <td><%= produto.marca %></td>
                             <td><%= produto.embalagem %></td>
+                            <% if (!gerenciaLoja) { %>
+                                <td>
+                                    <% if (produto.loja_id) { %>
+                                        <a href="/detalhes-loja/<%= produto.loja_id %>"><%= produto.loja_nome %></a>
+                                    <% } else { %>
+                                        <span class="text-body-secondary">Sem loja</span>
+                                    <% } %>
+                                </td>
+                            <% } %>
+                            <td class="text-nowrap">
+                                <%= produto.preco === null ? 'Sem oferta' : moeda.format(produto.preco) %>
+                            </td>
                             <td>
-                                <a href="/produtos/editar/<%= produto.id %>" class="btn btn-primary btn-sm">Editar</a>
-
-                                <form action="/produtos/excluir/<%= produto.id %>" method="POST" class="d-inline" onsubmit="return confirm('Deseja excluir este produto?');">
-                                    <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
-                                </form>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <% if (gerenciaLoja) { %>
+                                        <a href="/produtos/editar/<%= produto.id %>" class="btn btn-primary btn-sm">Editar</a>
+                                        <form action="/produtos/excluir/<%= produto.id %>" method="POST"
+                                            onsubmit="return confirm('Deseja excluir este produto?');">
+                                            <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+                                        </form>
+                                    <% } %>
+                                    <% if (produto.loja_id && produto.preco !== null) { %>
+                                        <a href="/comparacao?produto=<%= produto.id %>" class="btn btn-outline-primary btn-sm">Comparar</a>
+                                    <% } else { %>
+                                        <span class="text-body-secondary">—</span>
+                                    <% } %>
+                                </div>
                             </td>
                         </tr>
                     <% }); %>
