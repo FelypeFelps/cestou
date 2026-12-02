@@ -5,10 +5,10 @@
         <div class="col-12 col-md-8 col-lg-6">
             <h1 class="h3 mb-4">Minha conta</h1>
 
-            <% if (conta.tipo === 'loja') { %>
+            <% if (loja) { %>
                 <div class="d-flex align-items-center gap-3 mb-4">
-                    <%- include('../components/logoLoja', { loja: conta, classe: 'conta-logo' }) %>
-                    <h2 class="h5 mb-0"><%= conta.loja_nome %></h2>
+                    <%- include('../components/logoLoja', { loja, classe: 'conta-logo' }) %>
+                    <h2 class="h5 mb-0"><%= loja.loja_nome %></h2>
                 </div>
             <% } %>
 
@@ -19,23 +19,28 @@
                 <dd class="col-sm-8"><%= conta.nome %></dd>
                 <dt class="col-sm-4">E-mail</dt>
                 <dd class="col-sm-8 text-break"><%= conta.email %></dd>
-                <% if (conta.loja_bairro) { %>
+                <% if (loja?.loja_bairro) { %>
                     <dt class="col-sm-4">Bairro</dt>
-                    <dd class="col-sm-8"><%= conta.loja_bairro %></dd>
+                    <dd class="col-sm-8"><%= loja.loja_bairro %></dd>
                 <% } %>
-                <% if (conta.loja_endereco) { %>
+                <% if (loja?.loja_endereco) { %>
                     <dt class="col-sm-4">Endereço</dt>
-                    <dd class="col-sm-8"><%= conta.loja_endereco %></dd>
+                    <dd class="col-sm-8"><%= loja.loja_endereco %></dd>
                 <% } %>
-                <% if (conta.loja_whatsapp) { %>
+                <% if (loja?.loja_whatsapp) { %>
                     <dt class="col-sm-4">WhatsApp</dt>
-                    <dd class="col-sm-8">+<%= conta.loja_whatsapp %></dd>
+                    <dd class="col-sm-8">+<%= loja.loja_whatsapp %></dd>
+                <% } %>
+                <% if (loja?.loja_latitude != null && loja.loja_longitude != null) { %>
+                    <dt class="col-sm-4">Coordenadas</dt>
+                    <dd class="col-sm-8"><%= loja.loja_latitude %>, <%= loja.loja_longitude %></dd>
                 <% } %>
             </dl>
 
             <div class="d-flex flex-wrap gap-2">
-                <% if (conta.tipo === 'loja') { %>
+                <% if (loja) { %>
                     <a href="/produtos" class="btn btn-warning">Gerenciar produtos</a>
+                    <a href="/conta/editar" class="btn btn-outline-secondary">Editar dados da loja</a>
                     <a href="/detalhes-loja/<%= conta.id %>" class="btn btn-outline-secondary">Ver minha loja</a>
                 <% } else { %>
                     <a href="/comparacao" class="btn btn-warning">Comparar preços</a>

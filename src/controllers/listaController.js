@@ -4,7 +4,7 @@ const avisos = {
     produto: 'O produto não está mais no catálogo.',
     quantidade: 'A quantidade deve estar entre 1 e 999.',
     limite: 'Sua lista pode ter até 100 produtos diferentes.',
-    alterada: 'Sua lista ou os preços mudaram. Confira os valores e revise o pedido novamente.'
+    alterada: 'Sua lista, os preços ou o estoque mudaram. Confira a cesta e revise o pedido novamente.'
 };
 
 function idValido(id) {

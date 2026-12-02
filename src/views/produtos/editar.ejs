@@ -8,6 +8,7 @@
     <% } %>
 
     <form action="/produtos/editar/<%= produto.id %>" method="POST">
+        <input type="hidden" name="estoque_anterior" value="<%= estoqueAnterior ?? '' %>">
         <%- include('campos', { produto }) %>
 
         <button type="submit" class="btn btn-warning">Salvar alterações</button>

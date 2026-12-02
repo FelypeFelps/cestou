@@ -1,0 +1,13 @@
+<% if (oferta.estoque === 0) { %>
+    <span class="d-block text-danger-emphasis small">Sem estoque</span>
+<% } else if (oferta.estoque === null) { %>
+    <span class="d-block text-secondary small">Estoque não informado</span>
+<% } else { %>
+    <span class="d-block text-success-emphasis small">Em estoque</span>
+<% } %>
+<% if (oferta.preco_atualizado_em) { %>
+    <time class="d-block text-secondary small" datetime="<%= oferta.preco_atualizado_em.toISOString() %>">
+        Atualizado em
+        <%= oferta.preco_atualizado_em.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) %>
+    </time>
+<% } %>

@@ -40,12 +40,13 @@ A proposta do Cestou é reunir produtos e preços dos comércios locais em um s�
 ### Contas de pessoa e loja
 
 - Cadastro e login com escolha do tipo de conta.
-- Perfil da loja com nome e campos opcionais para a URL do logo, bairro, endereço e WhatsApp.
+- Perfil editável da loja com nome, logo por URL, bairro, endereço, WhatsApp e coordenadas opcionais.
 - Sessões locais com duração de até 12 horas. Reiniciar o servidor encerra as sessões, e as contas ficam salvas no MySQL.
 
 ### Gerenciamento de produtos
 
-- Cadastro de produtos com nome, marca, embalagem, preço e descrição opcional.
+- Cadastro de produtos com nome, marca, embalagem, preço, estoque e descrição opcional.
+- Disponibilidade na tabela de produtos e data da última alteração do preço nas ofertas.
 - Edição e exclusão disponíveis para a loja proprietária de cada produto.
 - Listagem dos produtos cadastrados.
 - Edição dos dados de um produto.
@@ -67,8 +68,8 @@ A proposta do Cestou é reunir produtos e preços dos comércios locais em um s�
 ### Área do cliente
 
 - Página inicial com exemplo de comparação de preços.
-- Comparação das ofertas cadastradas para produtos com o mesmo nome, marca e embalagem, com destaque para o menor preço.
-- Tela Onde tem?, com busca por produto ou loja e filtro por bairro.
+- Comparação por nome, marca e embalagem, com tratamento de variações de formatação como `500 g` e `500g`. Ofertas com estoque zero ficam visíveis. O destaque de menor preço considera ofertas com estoque positivo ou ainda não informado.
+- Tela Onde tem?, com busca por produto ou loja, filtro por bairro e mapa das lojas que cadastraram coordenadas. A pessoa pode autorizar o navegador a calcular a distância em linha reta e ordenar os resultados.
 - Detalhes da loja com as ofertas publicadas e atalhos de mapa e WhatsApp quando há endereço ou número cadastrado.
 - Cabeçalho, menu e rodapé compartilhados.
 - Layout responsivo utilizando Bootstrap e CSS.
@@ -81,10 +82,7 @@ A página inicial mantém um exemplo com preços ilustrativos. As telas de busca
 - Nos resultados de **Total por loja**, cestas completas aparecem primeiro, da mais barata à mais cara. Consulte também os subtotais e os itens que faltam nas lojas com ofertas parciais.
 - Selecione **Revisar pedido** em uma loja com cesta completa, escolha retirada ou entrega e confirme. Na entrega, informe o endereço. O total exibido corresponde aos produtos.
 - Acompanhe o pedido em **Meus pedidos**. Com uma conta de loja, abra **Pedidos da loja** para atualizar o status dos pedidos recebidos.
-
-## Funcionalidades previstas
-
-- Estoque por produto e localização por distância.
+- A confirmação reserva as unidades no estoque conhecido. Um cancelamento devolve as unidades reservadas. Produtos anteriores à migração começam com estoque não informado até a loja preencher a quantidade.
 
 ## Banco de dados
 
@@ -99,10 +97,12 @@ O banco `cestou_p2` usa as tabelas `contas` e `produtos`. A tabela `contas` guar
 | loja_id | INT | Referência a `contas.id` |
 | preco | DECIMAL(10,2) | Preço em reais |
 | descricao | VARCHAR(255) | Opcional |
+| estoque | INT UNSIGNED | Quantidade disponível, com `NULL` para produtos sem informação |
+| preco_atualizado_em | DATETIME(3) | Data da última alteração do preço, quando registrada |
 
 O script de criação do banco está disponível em [database/schema.sql](database/schema.sql).
 
-A migração [database/002-lista-pedidos.sql](database/002-lista-pedidos.sql) cria `lista_itens`, `pedidos` e `pedido_itens`. Os pedidos guardam o preço, a quantidade e a descrição de cada item no momento da confirmação.
+A migração [002-lista-pedidos.sql](database/002-lista-pedidos.sql) cria `lista_itens`, `pedidos` e `pedido_itens`. A migração [003-estoque-localizacao.sql](database/003-estoque-localizacao.sql) acrescenta estoque, data de atualização de preço, coordenadas e vínculo das reservas aos itens do pedido.
 
 Ao reaplicar o script em uma instalação anterior, os produtos existentes continuam na listagem pública. A comparação apresenta as ofertas com preço publicadas pelas lojas.
 
@@ -181,7 +181,8 @@ cestou/
 ├── README.md
 ├── database/
 │   ├── schema.sql
-│   └── 002-lista-pedidos.sql
+│   ├── 002-lista-pedidos.sql
+│   └── 003-estoque-localizacao.sql
 ├── docs/
 │   ├── prints/
 │   │   ├── 01_produtos_cadastrados.png
@@ -269,9 +270,9 @@ npm ci
 
 ### 2. Criar o banco de dados
 
-No MySQL Workbench, execute todo o arquivo `database/schema.sql` e depois `database/002-lista-pedidos.sql`.
+No MySQL Workbench, execute `database/schema.sql`, `database/002-lista-pedidos.sql` e `database/003-estoque-localizacao.sql`, nessa ordem. Use a mesma sequência para atualizar instalações existentes.
 
-Os scripts criam ou atualizam o banco `cestou_p2`. Em uma instalação anterior, execute os dois scripts antes de iniciar a aplicação.
+Os scripts criam ou atualizam o banco `cestou_p2` e podem ser reaplicados.
 
 Para conferir:
 
@@ -292,6 +293,7 @@ Dentro do MySQL, utilize o comando SOURCE com o caminho correspondente ao arquiv
 ```sql
 SOURCE C:/Projetos/Cestou/database/schema.sql;
 SOURCE C:/Projetos/Cestou/database/002-lista-pedidos.sql;
+SOURCE C:/Projetos/Cestou/database/003-estoque-localizacao.sql;
 ```
 
 ### 3. Configurar as variáveis de ambiente
@@ -354,6 +356,17 @@ Por padrão, o servidor utiliza a porta 3000. Para utilizar outra porta, adicion
 PORT=3001
 ```
 
+## Demonstração
+
+Com o servidor e o banco locais já configurados, execute no PowerShell 7.
+
+```powershell
+$env:CESTOU_DEMO_SENHA = Read-Host -MaskInput 'Senha para as contas de demonstração'
+npm run demo:seed
+```
+
+O comando cria três lojas de exemplo e quatro ofertas por loja. Para repetir, use a mesma senha de demonstração. A URL padrão é http://127.0.0.1:3000 e pode ser ajustada em `CESTOU_DEMO_URL`.
+
 ## Testes
 
 ### Testes automatizados
@@ -375,7 +388,18 @@ Os testes verificam:
 
 Na execução realizada em 02/12/2026, os quatro testes foram aprovados.
 
-Esses testes não executam consultas SQL nem substituem os testes de integração com o MySQL.
+Para testar os fluxos reais com MySQL, configure uma instância de testes e execute no PowerShell 7.
+
+```powershell
+$env:CESTOU_INTEGRATION = '1'
+$env:CESTOU_TEST_DB_HOST = '127.0.0.1'
+$env:CESTOU_TEST_DB_PORT = '3306'
+$env:CESTOU_TEST_DB_USER = 'usuario_de_testes'
+$env:CESTOU_TEST_DB_PASSWORD = Read-Host -MaskInput 'Senha do MySQL de testes'
+npm run test:integracao
+```
+
+A conta do MySQL de testes precisa criar e remover o banco temporário `cestou_teste_*`. A suíte usa esse banco para testar contas, estoque, comparação e pedidos.
 
 ### Testes manuais
 

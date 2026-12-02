@@ -1,15 +1,21 @@
 const conexao = require('./conexao');
+const { expressaoProduto, parametroProduto, expressaoBuscaProduto } = require('./produtoIdentidade');
 
 const colunasLoja = `
-    c.id, c.loja_nome, c.loja_logo, c.loja_bairro, c.loja_endereco, c.loja_whatsapp
+    c.id, c.loja_nome, c.loja_logo, c.loja_bairro, c.loja_endereco, c.loja_whatsapp,
+    c.loja_latitude, c.loja_longitude
 `;
 const ofertasPublicas = `
     FROM produtos p
     INNER JOIN contas c ON c.id = p.loja_id AND c.tipo = 'loja'
 `;
-const textoDoProduto = `
-    CONVERT(CONCAT_WS(' ', p.nome, p.marca, p.embalagem) USING utf8mb4) COLLATE utf8mb4_unicode_ci
-`;
+const textoDoProduto = expressaoBuscaProduto('p');
+const filtroProduto = `${textoDoProduto} LIKE ${parametroProduto('embalagem')} ESCAPE '!'`;
+const camposProduto = ['nome', 'marca', 'embalagem'];
+const identidade = camposProduto.map(campo => expressaoProduto('p', campo));
+const mesmoProduto = camposProduto
+    .map((campo, indice) => `${identidade[indice]} = ${parametroProduto(campo)}`)
+    .join(' AND ');
 
 function conter(texto) {
     return '%' + texto.replace(/[!%_]/g, '!$&') + '%';
@@ -17,14 +23,15 @@ function conter(texto) {
 
 async function buscarCatalogo(busca) {
     const [produtos] = await conexao.execute(
-        `SELECT MIN(p.id) AS id, MIN(p.nome) AS nome, MIN(p.marca) AS marca,
-                MIN(p.embalagem) AS embalagem, COUNT(DISTINCT p.loja_id) AS totalLojas
-         ${ofertasPublicas}
-         WHERE p.preco IS NOT NULL AND ${textoDoProduto} LIKE ? ESCAPE '!'
-         GROUP BY CONVERT(p.nome USING utf8mb4) COLLATE utf8mb4_unicode_ci,
-                  CONVERT(p.marca USING utf8mb4) COLLATE utf8mb4_unicode_ci,
-                  CONVERT(p.embalagem USING utf8mb4) COLLATE utf8mb4_unicode_ci
-         ORDER BY nome, marca, embalagem`,
+        `SELECT produto.id, produto.nome, produto.marca, produto.embalagem, catalogo.totalLojas
+         FROM produtos produto
+         JOIN (
+             SELECT MIN(p.id) AS id, COUNT(DISTINCT p.loja_id) AS totalLojas
+             ${ofertasPublicas}
+             WHERE p.preco IS NOT NULL AND ${filtroProduto}
+             GROUP BY ${identidade.join(', ')}
+         ) catalogo ON catalogo.id = produto.id
+         ORDER BY produto.nome, produto.marca, produto.embalagem, produto.id`,
         [conter(busca)]
     );
     return produtos;
@@ -42,14 +49,11 @@ async function buscarProdutoPublico(id) {
 
 async function buscarOfertas(produto) {
     const [ofertas] = await conexao.execute(
-        `SELECT ${colunasLoja}, p.preco, p.descricao
+        `SELECT ${colunasLoja}, p.preco, p.descricao, p.estoque, p.preco_atualizado_em
          ${ofertasPublicas}
-         WHERE p.preco IS NOT NULL
-           AND CONVERT(p.nome USING utf8mb4) COLLATE utf8mb4_unicode_ci = ?
-           AND CONVERT(p.marca USING utf8mb4) COLLATE utf8mb4_unicode_ci = ?
-           AND CONVERT(p.embalagem USING utf8mb4) COLLATE utf8mb4_unicode_ci = ?
-         ORDER BY p.preco, c.loja_nome, p.id`,
-        [produto.nome, produto.marca, produto.embalagem]
+         WHERE p.preco IS NOT NULL AND ${mesmoProduto}
+         ORDER BY (p.estoque <=> 0), p.preco, c.loja_nome, p.id`,
+        camposProduto.map(campo => produto[campo])
     );
     const porLoja = new Map();
     for (const oferta of ofertas) {
@@ -72,7 +76,8 @@ async function listarLojas({ busca, bairro }) {
                 OR EXISTS (
                     SELECT 1 FROM produtos p
                     WHERE p.loja_id = c.id AND p.preco IS NOT NULL
-                      AND ${textoDoProduto} LIKE ? ESCAPE '!'
+                      AND (p.estoque IS NULL OR p.estoque > 0)
+                      AND ${filtroProduto}
                 ))
          ORDER BY c.loja_nome, c.id`,
         [bairro, conter(bairro), conter(busca), conter(busca)]
@@ -90,7 +95,7 @@ async function buscarLoja(id) {
 
 async function listarProdutosDaLoja(id) {
     const [produtos] = await conexao.execute(
-        `SELECT id, nome, marca, embalagem, preco, descricao
+        `SELECT id, nome, marca, embalagem, preco, descricao, estoque, preco_atualizado_em
          FROM produtos
          WHERE loja_id = ? AND preco IS NOT NULL
          ORDER BY nome, marca, embalagem, id`,

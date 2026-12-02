@@ -7,7 +7,6 @@ const calcularHash = promisify(scrypt);
 const CONFIG_SCRYPT = { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
 const HASH_DE_VERIFICACAO = '00'.repeat(16) + ':' + '00'.repeat(64);
 const TIPOS_CONTA = new Set(['pessoa', 'loja']);
-const CAMPOS_LOJA = ['loja_nome', 'loja_logo', 'loja_bairro', 'loja_endereco', 'loja_whatsapp'];
 const JANELA_TENTATIVAS = 15 * 60 * 1000;
 const tentativas = new Map();
 
@@ -43,16 +42,26 @@ function texto(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
 }
 
+function dadosLoja(body = {}) {
+    return {
+        loja_nome: texto(body.loja_nome),
+        loja_logo: texto(body.loja_logo),
+        loja_bairro: texto(body.loja_bairro),
+        loja_endereco: texto(body.loja_endereco),
+        loja_whatsapp: texto(body.loja_whatsapp),
+        loja_latitude: texto(body.loja_latitude),
+        loja_longitude: texto(body.loja_longitude),
+        coordenadasMalformadas: [body.loja_latitude, body.loja_longitude]
+            .some(valor => valor !== undefined && typeof valor !== 'string')
+    };
+}
+
 function dadosCadastro(body = {}) {
     return {
         tipo: texto(body.tipo),
         nome: texto(body.nome),
         email: texto(body.email).toLowerCase(),
-        loja_nome: texto(body.loja_nome),
-        loja_logo: texto(body.loja_logo),
-        loja_bairro: texto(body.loja_bairro),
-        loja_endereco: texto(body.loja_endereco),
-        loja_whatsapp: texto(body.loja_whatsapp)
+        ...dadosLoja(body)
     };
 }
 
@@ -91,6 +100,28 @@ function normalizarWhatsapp(valor) {
     return /^55[1-9]\d{9,10}$/.test(numero) ? numero : null;
 }
 
+function normalizarCoordenada(valor, limite) {
+    const decimal = valor.replace(',', '.');
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(decimal)) {
+        return null;
+    }
+
+    const coordenada = Number(decimal);
+    return Number.isFinite(coordenada) && Math.abs(coordenada) <= limite ? coordenada.toFixed(6) : null;
+}
+
+function normalizarLoja(dados) {
+    return {
+        loja_nome: dados.loja_nome || null,
+        loja_logo: normalizarLogo(dados.loja_logo),
+        loja_bairro: dados.loja_bairro || null,
+        loja_endereco: dados.loja_endereco || null,
+        loja_whatsapp: normalizarWhatsapp(dados.loja_whatsapp),
+        loja_latitude: normalizarCoordenada(dados.loja_latitude, 90),
+        loja_longitude: normalizarCoordenada(dados.loja_longitude, 180)
+    };
+}
+
 function validarCadastro(dados, senha) {
     if (!TIPOS_CONTA.has(dados.tipo)) {
         return 'Selecione o tipo de conta.';
@@ -104,9 +135,10 @@ function validarCadastro(dados, senha) {
     if (senha.length < 8 || senha.length > 128) {
         return 'A senha deve ter entre 8 e 128 caracteres.';
     }
-    if (dados.tipo === 'pessoa') {
-        return null;
-    }
+    return dados.tipo === 'loja' ? validarLoja(dados) : null;
+}
+
+function validarLoja(dados) {
     if (!dados.loja_nome || dados.loja_nome.length > 150) {
         return 'Informe um nome de loja de até 150 caracteres.';
     }
@@ -118,6 +150,16 @@ function validarCadastro(dados, senha) {
     }
     if (dados.loja_whatsapp && !normalizarWhatsapp(dados.loja_whatsapp)) {
         return 'Informe um WhatsApp brasileiro com DDD.';
+    }
+    if (dados.coordenadasMalformadas) {
+        return 'Informe uma latitude e uma longitude válidas.';
+    }
+    if (Boolean(dados.loja_latitude) !== Boolean(dados.loja_longitude)) {
+        return 'Preencha a latitude e a longitude juntas.';
+    }
+    if (dados.loja_latitude && (normalizarCoordenada(dados.loja_latitude, 90) === null ||
+        normalizarCoordenada(dados.loja_longitude, 180) === null)) {
+        return 'Informe uma latitude de -90 a 90 e uma longitude de -180 a 180.';
     }
 
     return null;
@@ -148,12 +190,36 @@ function tipoInicial(req) {
     return TIPOS_CONTA.has(req.query.tipo) ? req.query.tipo : 'pessoa';
 }
 
-exports.exibirPerfil = (req, res) => {
+exports.exibirPerfil = async (req, res) => {
     if (!req.conta) {
         return res.redirect('/conta/entrar');
     }
 
-    res.render('conta/perfil');
+    const gerenciaLoja = req.conta.tipo === 'loja';
+    const loja = gerenciaLoja ? await contaModel.buscarLoja(req.conta.id) : null;
+    if (gerenciaLoja && !loja) return res.status(404).send('Loja não encontrada.');
+
+    res.render('conta/perfil', { loja });
+};
+
+exports.exibirEdicaoLoja = async (req, res) => {
+    const loja = await contaModel.buscarLoja(req.conta.id);
+    if (!loja) return res.status(404).send('Loja não encontrada.');
+
+    res.render('conta/editar', { dados: loja, erro: null });
+};
+
+exports.editarLoja = async (req, res) => {
+    const dados = dadosLoja(req.body || {});
+    const erro = validarLoja(dados);
+    if (erro) return res.status(400).render('conta/editar', { dados, erro });
+
+    const alteradas = await contaModel.atualizarLoja(req.conta.id, normalizarLoja(dados));
+    if (alteradas === 0 && !await contaModel.buscarLoja(req.conta.id)) {
+        return res.status(404).send('Loja não encontrada.');
+    }
+
+    res.redirect(303, '/conta');
 };
 
 exports.exibirCadastro = (req, res) => {
@@ -183,12 +249,10 @@ exports.cadastrar = async (req, res) => {
         return res.status(400).render('conta/cadastro', { dados, erro });
     }
 
-    const conta = { tipo: dados.tipo, nome: dados.nome, email: dados.email };
-    for (const campo of CAMPOS_LOJA) {
-        conta[campo] = dados.tipo === 'loja' ? (dados[campo] || null) : null;
-    }
-    conta.loja_logo = normalizarLogo(conta.loja_logo);
-    conta.loja_whatsapp = normalizarWhatsapp(conta.loja_whatsapp);
+    const conta = {
+        tipo: dados.tipo, nome: dados.nome, email: dados.email,
+        ...normalizarLoja(dados.tipo === 'loja' ? dados : dadosLoja())
+    };
 
     try {
         const criada = await contaModel.cadastrar(conta, await criarHash(senha));

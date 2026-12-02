@@ -1,11 +1,14 @@
 const { createHash } = require('node:crypto');
 const conexao = require('./conexao');
+const { expressaoProduto, parametroProduto } = require('./produtoIdentidade');
 
-const mesmoProduto = `
-    CONVERT(p.nome USING utf8mb4) COLLATE utf8mb4_unicode_ci = i.nome
-    AND CONVERT(p.marca USING utf8mb4) COLLATE utf8mb4_unicode_ci = i.marca
-    AND CONVERT(p.embalagem USING utf8mb4) COLLATE utf8mb4_unicode_ci = i.embalagem
-`;
+const camposProduto = ['nome', 'marca', 'embalagem'];
+const mesmoProduto = camposProduto
+    .map(campo => `${expressaoProduto('p', campo)} = ${expressaoProduto('i', campo)}`)
+    .join(' AND ');
+const mesmoItem = camposProduto
+    .map(campo => `${expressaoProduto('i', campo)} = ${parametroProduto(campo)}`)
+    .join(' AND ');
 
 async function transacaoDaConta(contaId, operacao) {
     const db = await conexao.getConnection();
@@ -35,7 +38,9 @@ async function adicionar(contaId, produtoId) {
 
         const campos = [contaId, produto.nome, produto.marca, produto.embalagem];
         const [[item]] = await db.execute(
-            'SELECT id, quantidade FROM lista_itens WHERE conta_id = ? AND nome = ? AND marca = ? AND embalagem = ?',
+            `SELECT i.id, i.quantidade FROM lista_itens i
+             WHERE i.conta_id = ? AND ${mesmoItem}
+             ORDER BY i.id LIMIT 1`,
             campos
         );
         if (item) {
@@ -77,13 +82,16 @@ async function listar(contaId, db = conexao) {
 async function comparar(contaId, lojaId = null, db = conexao) {
     const [ofertas] = await db.execute(
         `SELECT i.id, i.nome, i.marca, i.embalagem, i.quantidade,
-                c.id AS lojaId, c.loja_nome AS lojaNome, c.loja_endereco AS lojaEndereco, p.preco
+                c.id AS lojaId, c.loja_nome AS lojaNome, c.loja_endereco AS lojaEndereco,
+                p.id AS produtoId, p.preco, p.estoque
          FROM lista_itens i
          JOIN produtos p ON ${mesmoProduto}
          JOIN contas c ON c.id = p.loja_id AND c.tipo = 'loja'
-         WHERE i.conta_id = ? AND p.preco > 0 ${lojaId === null ? '' : 'AND c.id = ?'}
+         WHERE i.conta_id = ? AND p.preco > 0
+           AND (p.estoque IS NULL OR p.estoque >= i.quantidade)
+           ${lojaId === null ? '' : 'AND c.id = ?'}
          ORDER BY c.id, i.id, p.preco, p.id
-         ${db === conexao ? '' : 'FOR SHARE'}`,
+         ${db === conexao ? '' : 'FOR UPDATE OF p'}`,
         lojaId === null ? [contaId] : [contaId, lojaId]
     );
     const lojas = new Map();
@@ -105,7 +113,7 @@ async function comparar(contaId, lojaId = null, db = conexao) {
 }
 
 function versaoDaCesta(loja) {
-    const valores = [...loja.itens.values()].map(item => [item.id, item.quantidade, item.preco]);
+    const valores = [...loja.itens.values()].map(item => [item.id, item.produtoId, item.quantidade, item.preco]);
     return createHash('sha256').update(JSON.stringify(valores)).digest('hex');
 }
 

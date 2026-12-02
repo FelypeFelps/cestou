@@ -28,7 +28,7 @@ exports.exibir = async (req, res) => {
 
     if (pagina.produto) {
         pagina.ofertas = await lojaModel.buscarOfertas(pagina.produto);
-        pagina.menorPreco = pagina.ofertas[0]?.preco ?? null;
+        pagina.menorPreco = pagina.ofertas.find(oferta => oferta.estoque !== 0)?.preco ?? null;
 
         if (ordenar === 'loja') {
             pagina.ofertas.sort((a, b) => a.loja_nome.localeCompare(b.loja_nome, 'pt-BR'));

@@ -5,6 +5,8 @@
   "main": "app.js",
   "scripts": {
     "test": "node --test",
+    "test:integracao": "node --test tests-integracao/cestou.integration.cjs",
+    "demo:seed": "node scripts/semear-demo.js",
     "start": "node app.js",
     "dev": "nodemon app.js"
   },

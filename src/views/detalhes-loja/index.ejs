@@ -27,14 +27,20 @@
         <div class="detalhes-loja-conteudo">
             <section class="informacoes-loja text-break">
                 <h2>Localização</h2>
+                <%
+                    const endereco = [loja.loja_endereco, loja.loja_bairro].filter(Boolean).join(', ');
+                    const temCoordenadas = loja.loja_latitude != null && loja.loja_longitude != null;
+                    const localizacao = temCoordenadas ? loja.loja_latitude + ',' + loja.loja_longitude : endereco;
+                %>
                 <% if (loja.loja_endereco) { %>
-                    <% const localizacao = [loja.loja_endereco, loja.loja_bairro].filter(Boolean).join(', '); %>
-                    <p class="mb-3"><%= localizacao %></p>
+                    <p class="mb-3"><%= endereco %></p>
+                <% } else if (!temCoordenadas) { %>
+                    <p class="mb-0">A loja ainda não informou o endereço.</p>
+                <% } %>
+                <% if (loja.loja_endereco || temCoordenadas) { %>
                     <a class="btn btn-outline-primary btn-sm"
                         href="https://www.google.com/maps/search/?api=1&amp;query=<%= encodeURIComponent(localizacao) %>"
                         target="_blank" rel="noopener noreferrer">Ver no mapa</a>
-                <% } else { %>
-                    <p class="mb-0">A loja ainda não informou o endereço.</p>
                 <% } %>
             </section>
 
@@ -52,9 +58,12 @@
                                 <p><%= produto.descricao %></p>
                             <% } %>
                         </div>
-                        <strong class="produto-preco">
-                            <%= Number(produto.preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) %>
-                        </strong>
+                        <div class="produto-preco">
+                            <strong>
+                                <%= Number(produto.preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) %>
+                            </strong>
+                            <%- include('../components/disponibilidadeOferta', { oferta: produto }) %>
+                        </div>
                         <a class="btn btn-outline-primary btn-sm text-nowrap" href="/comparacao?produto=<%= produto.id %>"
                             aria-label="Comparar preço de <%= produto.nome %>">Comparar preço</a>
                     </article>

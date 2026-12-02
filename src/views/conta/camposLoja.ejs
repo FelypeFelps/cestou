@@ -1,0 +1,104 @@
+<p id="dadosLojaAjuda" class="form-text mt-0 mb-3">Esses dados aparecem na página pública da loja.</p>
+
+<div class="mb-3">
+    <label for="loja_nome" class="form-label">Nome da loja</label>
+    <input type="text" class="form-control" id="loja_nome" name="loja_nome"
+        value="<%= dados.loja_nome %>" maxlength="150" autocomplete="organization" <%= nomeObrigatorio ? 'required' : '' %>>
+</div>
+
+<div class="mb-3">
+    <label for="loja_logo" class="form-label">Link do logotipo (opcional)</label>
+    <input type="url" class="form-control" id="loja_logo" name="loja_logo"
+        value="<%= dados.loja_logo %>" maxlength="2048" placeholder="https://exemplo.com/logo.png">
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label for="loja_bairro" class="form-label">Bairro (opcional)</label>
+        <input type="text" class="form-control" id="loja_bairro" name="loja_bairro"
+            value="<%= dados.loja_bairro %>" maxlength="100">
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label for="loja_whatsapp" class="form-label">WhatsApp com DDD (opcional)</label>
+        <input type="tel" class="form-control" id="loja_whatsapp" name="loja_whatsapp"
+            value="<%= dados.loja_whatsapp %>" maxlength="30" autocomplete="tel">
+    </div>
+</div>
+
+<div class="mb-3">
+    <label for="loja_endereco" class="form-label">Endereço (opcional)</label>
+    <input type="text" class="form-control" id="loja_endereco" name="loja_endereco"
+        value="<%= dados.loja_endereco %>" maxlength="200" autocomplete="street-address">
+</div>
+
+<fieldset class="mb-4" aria-describedby="coordenadasAjuda">
+    <legend class="h6 mb-2">Localização no mapa (opcional)</legend>
+    <p id="coordenadasAjuda" class="form-text mt-0 mb-3">
+        Use as coordenadas do endereço comercial. O ponto será público no mapa.
+    </p>
+
+    <div class="row">
+        <div class="col-sm-6 mb-3">
+            <label for="loja_latitude" class="form-label">Latitude</label>
+            <input type="number" class="form-control" id="loja_latitude" name="loja_latitude"
+                value="<%= String(dados.loja_latitude ?? '').replace(',', '.') %>"
+                inputmode="decimal" min="-90" max="90" step="any">
+        </div>
+        <div class="col-sm-6 mb-3">
+            <label for="loja_longitude" class="form-label">Longitude</label>
+            <input type="number" class="form-control" id="loja_longitude" name="loja_longitude"
+                value="<%= String(dados.loja_longitude ?? '').replace(',', '.') %>"
+                inputmode="decimal" min="-180" max="180" step="any">
+        </div>
+    </div>
+
+    <button type="button" id="usarLocalizacaoLoja" class="btn btn-outline-secondary btn-sm" hidden>
+        Usar minha localização
+    </button>
+    <div id="statusLocalizacaoLoja" class="form-text" aria-live="polite"></div>
+</fieldset>
+
+<script>
+    {
+        const latitude = document.getElementById('loja_latitude');
+        const longitude = document.getElementById('loja_longitude');
+        const botao = document.getElementById('usarLocalizacaoLoja');
+        const status = document.getElementById('statusLocalizacaoLoja');
+
+        function atualizarCamposObrigatorios() {
+            latitude.required = longitude.value !== '';
+            longitude.required = latitude.value !== '';
+        }
+
+        latitude.addEventListener('input', atualizarCamposObrigatorios);
+        longitude.addEventListener('input', atualizarCamposObrigatorios);
+        atualizarCamposObrigatorios();
+
+        botao.hidden = false;
+        botao.addEventListener('click', () => {
+            if (!window.isSecureContext || !navigator.geolocation) {
+                status.textContent = 'Informe as coordenadas manualmente ou use o site em HTTPS para obter sua localização.';
+                return;
+            }
+
+            botao.disabled = true;
+            status.textContent = 'Obtendo sua localização…';
+            navigator.geolocation.getCurrentPosition(
+                ({ coords }) => {
+                    latitude.value = coords.latitude.toFixed(6);
+                    longitude.value = coords.longitude.toFixed(6);
+                    atualizarCamposObrigatorios();
+                    status.textContent = 'Coordenadas preenchidas. Confira antes de salvar.';
+                    botao.disabled = false;
+                },
+                (erro) => {
+                    status.textContent = erro.code === 1
+                        ? 'Permita o acesso à localização no navegador ou informe as coordenadas.'
+                        : 'Tente novamente ou informe as coordenadas manualmente.';
+                    botao.disabled = false;
+                },
+                { timeout: 10000 }
+            );
+        });
+    }
+</script>

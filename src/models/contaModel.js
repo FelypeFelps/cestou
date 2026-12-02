@@ -1,24 +1,46 @@
 const conexao = require('./conexao');
 
+const camposLoja = [
+    'loja_nome', 'loja_logo', 'loja_bairro', 'loja_endereco', 'loja_whatsapp',
+    'loja_latitude', 'loja_longitude'
+];
+
 async function cadastrar(dados, senhaHash) {
     const [resultado] = await conexao.execute(
-        'INSERT INTO contas (tipo, nome, email, senha_hash, loja_nome, loja_logo, loja_bairro, loja_endereco, loja_whatsapp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [
-            dados.tipo, dados.nome, dados.email, senhaHash, dados.loja_nome, dados.loja_logo,
-            dados.loja_bairro, dados.loja_endereco, dados.loja_whatsapp
-        ]
+        'INSERT INTO contas (tipo, nome, email, senha_hash, ' + camposLoja.join(', ') +
+        ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [dados.tipo, dados.nome, dados.email, senhaHash, ...camposLoja.map(campo => dados[campo])]
     );
 
-    return { id: resultado.insertId, ...dados };
+    return { id: resultado.insertId, tipo: dados.tipo, nome: dados.nome, email: dados.email };
 }
 
 async function buscarPorEmail(email) {
     const [contas] = await conexao.execute(
-        'SELECT id, tipo, nome, email, senha_hash, loja_nome, loja_logo, loja_bairro, loja_endereco, loja_whatsapp FROM contas WHERE email = ?',
+        'SELECT id, tipo, nome, email, senha_hash FROM contas WHERE email = ?',
         [email]
     );
 
     return contas[0] || null;
 }
 
-module.exports = { cadastrar, buscarPorEmail };
+async function buscarLoja(id) {
+    const [contas] = await conexao.execute(
+        'SELECT ' + camposLoja.join(', ') + " FROM contas WHERE id = ? AND tipo = 'loja'",
+        [id]
+    );
+
+    return contas[0] || null;
+}
+
+async function atualizarLoja(id, dados) {
+    const [resultado] = await conexao.execute(
+        'UPDATE contas SET ' + camposLoja.map(campo => campo + ' = ?').join(', ') +
+        " WHERE id = ? AND tipo = 'loja'",
+        [...camposLoja.map(campo => dados[campo]), id]
+    );
+
+    return resultado.affectedRows;
+}
+
+module.exports = { cadastrar, buscarPorEmail, buscarLoja, atualizarLoja };

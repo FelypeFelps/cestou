@@ -20,10 +20,20 @@
     </div>
 </div>
 
-<div class="mb-3">
-    <label for="preco" class="form-label">Preço (R$)</label>
-    <input type="text" inputmode="decimal" class="form-control" id="preco" name="preco"
-        value="<%= produto.preco %>" maxlength="11" required placeholder="Ex.: 24,90">
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label for="preco" class="form-label">Preço (R$)</label>
+        <input type="text" inputmode="decimal" class="form-control" id="preco" name="preco"
+            value="<%= produto.preco %>" maxlength="11" required placeholder="Ex.: 24,90">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="estoque" class="form-label">Estoque (unidades)</label>
+        <input type="number" class="form-control" id="estoque" name="estoque"
+            inputmode="numeric" min="0" max="4294967295" step="1"
+            value="<%= produto.estoque ?? '' %>" <%= requerEstoque ? 'required' : '' %>
+            aria-describedby="estoqueAjuda">
+        <div class="form-text" id="estoqueAjuda">Use 0 quando o produto estiver sem estoque.</div>
+    </div>
 </div>
 
 <div class="mb-3">

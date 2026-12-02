@@ -35,6 +35,7 @@
                             <th scope="col">Loja</th>
                         <% } %>
                         <th scope="col">Preço</th>
+                        <th scope="col"><%= gerenciaLoja ? 'Estoque' : 'Disponibilidade' %></th>
                         <th scope="col">Ações</th>
                     </tr>
                 </thead>
@@ -56,6 +57,15 @@
                             <% } %>
                             <td class="text-nowrap">
                                 <%= produto.preco === null ? 'Sem oferta' : moeda.format(produto.preco) %>
+                            </td>
+                            <td class="text-nowrap">
+                                <% if (produto.estoque === null) { %>
+                                    <span class="text-body-secondary">Não informado</span>
+                                <% } else if (produto.estoque === 0) { %>
+                                    <span class="text-danger">Sem estoque</span>
+                                <% } else { %>
+                                    <%= gerenciaLoja ? produto.estoque + (produto.estoque === 1 ? ' unidade' : ' unidades') : 'Em estoque' %>
+                                <% } %>
                             </td>
                             <td>
                                 <div class="d-flex flex-wrap gap-1">

@@ -18,7 +18,7 @@ exports.exibir = async (req, res) => {
     const produtos = await lojaModel.listarProdutosDaLoja(id);
     const busca = new URLSearchParams();
 
-    if (typeof req.query.q === 'string' && req.query.q.length <= 400) {
+    if (typeof req.query.q === 'string' && req.query.q.length <= 400 && req.query.q) {
         busca.set('q', req.query.q);
     }
     if (typeof req.query.bairro === 'string' && req.query.bairro.length <= 100) {
@@ -29,7 +29,14 @@ exports.exibir = async (req, res) => {
     const veioDaComparacao = typeof produtoId === 'string' && /^[1-9]\d{0,9}$/.test(produtoId)
         && Number(produtoId) <= 2147483647;
     const filtros = busca.size ? '?' + busca : '';
-    const voltar = veioDaComparacao ? '/comparacao?produto=' + produtoId : '/onde-tem' + filtros;
+    const comparacao = new URLSearchParams({ produto: produtoId });
+    if (req.query.ordenar === 'loja') {
+        comparacao.set('ordenar', 'loja');
+    }
+    if (busca.has('q')) {
+        comparacao.set('q', busca.get('q'));
+    }
+    const voltar = veioDaComparacao ? '/comparacao?' + comparacao : '/onde-tem' + filtros;
     const textoVoltar = veioDaComparacao ? 'Voltar à comparação' : 'Voltar às lojas';
 
     res.render('detalhes-loja/index', { loja, produtos, voltar, textoVoltar, paginaAtual: 'onde-tem' });

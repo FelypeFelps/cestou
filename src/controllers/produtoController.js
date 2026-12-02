@@ -1,5 +1,7 @@
 const produtoModel = require('../models/produtoModel');
 
+const ESTOQUE_MAXIMO = 4294967295;
+
 function idValido(id) {
     return /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647;
 }
@@ -11,11 +13,20 @@ function obterDados(body) {
         marca: texto('marca'),
         embalagem: texto('embalagem'),
         preco: texto('preco'),
+        estoque: texto('estoque'),
         descricao: texto('descricao')
     };
 }
 
-function validarProduto(produto) {
+function estoqueValido(valor) {
+    return /^\d{1,10}$/.test(valor) && Number(valor) <= ESTOQUE_MAXIMO;
+}
+
+function numeroDoEstoque(valor) {
+    return valor === '' ? null : Number(valor);
+}
+
+function validarProduto(produto, requerEstoque) {
     if (!produto.nome || !produto.marca || !produto.embalagem || !produto.preco) {
         return 'Preencha todos os campos obrigatórios.';
     }
@@ -28,6 +39,10 @@ function validarProduto(produto) {
     if (!/^\d{1,8}(?:[.,]\d{1,2})?$/.test(produto.preco) ||
         Number(produto.preco.replace(',', '.')) <= 0) {
         return 'Informe um preço maior que zero com até duas casas decimais.';
+    }
+
+    if ((requerEstoque || produto.estoque !== '') && !estoqueValido(produto.estoque)) {
+        return 'Informe o estoque em unidades, com um número inteiro maior ou igual a zero.';
     }
 
     return null;
@@ -43,17 +58,17 @@ exports.listar = async (req, res) => {
 };
 
 exports.exibirCadastro = (req, res) => {
-    res.render('produtos/cadastro', { produto: obterDados({}), erro: null });
+    res.render('produtos/cadastro', { produto: obterDados({}), erro: null, requerEstoque: true });
 };
 
 exports.cadastrar = async (req, res) => {
     const produto = obterDados(req.body || {});
-    const erro = validarProduto(produto);
+    const erro = validarProduto(produto, true);
     if (erro) {
-        return res.status(400).render('produtos/cadastro', { produto, erro });
+        return res.status(400).render('produtos/cadastro', { produto, erro, requerEstoque: true });
     }
 
-    await produtoModel.cadastrar(produto, req.conta.id);
+    await produtoModel.cadastrar({ ...produto, estoque: numeroDoEstoque(produto.estoque) }, req.conta.id);
     res.redirect('/produtos');
 };
 
@@ -67,7 +82,9 @@ exports.exibirEdicao = async (req, res) => {
         return res.status(404).send('Produto não encontrado.');
     }
 
-    res.render('produtos/editar', { produto, erro: null });
+    res.render('produtos/editar', {
+        produto, estoqueAnterior: produto.estoque, erro: null, requerEstoque: produto.estoque !== null
+    });
 };
 
 exports.atualizar = async (req, res) => {
@@ -75,19 +92,39 @@ exports.atualizar = async (req, res) => {
     if (!idValido(id)) {
         return res.status(400).send('ID de produto inválido.');
     }
-    if (!await produtoModel.buscarPorId(id, req.conta.id)) {
+    const atual = await produtoModel.buscarPorId(id, req.conta.id);
+    if (!atual) {
         return res.status(404).send('Produto não encontrado.');
     }
 
-    const produto = { ...obterDados(req.body || {}), id };
-    const erro = validarProduto(produto);
+    const body = req.body || {};
+    const produto = { ...obterDados(body), id };
+    if (!Object.hasOwn(body, 'estoque')) {
+        produto.estoque = String(atual.estoque ?? '');
+    }
+    const anterior = body.estoque_anterior ?? String(atual.estoque ?? '');
+    const anteriorValido = typeof anterior === 'string' && (anterior === '' || estoqueValido(anterior));
+    const estoqueAnterior = anteriorValido ? numeroDoEstoque(anterior) : atual.estoque;
+    const requerEstoque = atual.estoque !== null;
+    const erro = anteriorValido ? validarProduto(produto, requerEstoque) : 'Confira o estoque informado.';
     if (erro) {
-        return res.status(400).render('produtos/editar', { produto, erro });
+        return res.status(400).render('produtos/editar', { produto, estoqueAnterior, erro, requerEstoque });
     }
 
-    const resultado = await produtoModel.atualizar(id, produto, req.conta.id);
-    if (resultado === 0 && !await produtoModel.buscarPorId(id, req.conta.id)) {
-        return res.status(404).send('Produto não encontrado.');
+    const salvo = { ...produto, estoque: numeroDoEstoque(produto.estoque) };
+    const resultado = await produtoModel.atualizar(id, salvo, req.conta.id, estoqueAnterior);
+    if (resultado === 0) {
+        const recente = await produtoModel.buscarPorId(id, req.conta.id);
+        if (!recente) {
+            return res.status(404).send('Produto não encontrado.');
+        }
+        if (recente.estoque !== estoqueAnterior) {
+            produto.estoque = recente.estoque;
+            return res.status(409).render('produtos/editar', {
+                produto, estoqueAnterior: recente.estoque, requerEstoque: recente.estoque !== null,
+                erro: 'O estoque mudou enquanto o produto estava aberto. Confira a quantidade atual e salve novamente.'
+            });
+        }
     }
     res.redirect('/produtos');
 };
