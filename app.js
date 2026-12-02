@@ -10,6 +10,7 @@ const detalhesLojaRoutes = require('./src/routes/detalhesLojaRoutes');
 const contaRoutes = require('./src/routes/contaRoutes');
 const listaRoutes = require('./src/routes/listaRoutes');
 const pedidoRoutes = require('./src/routes/pedidoRoutes');
+const avaliacaoRoutes = require('./src/routes/avaliacaoRoutes');
 const { carregarConta, protegerPostLocal } = require('./src/middlewares/contaSessao');
 
 
@@ -34,6 +35,7 @@ app.use('/onde-tem', ondeTemRoutes);
 app.use('/detalhes-loja', detalhesLojaRoutes);
 app.use('/minha-lista', listaRoutes);
 app.use('/pedidos', pedidoRoutes);
+app.use('/avaliacoes', avaliacaoRoutes);
 
 app.listen(PORT, () => {
   console.log(`Cestou rodando em http://localhost:${PORT}`);
