@@ -1,6 +1,10 @@
 
 const produtoModel = require('../models/produtoModel');
 
+function idValido(id) {
+    return /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647;
+}
+
 function obterDados(body) {
     return {
         nome: typeof body.nome === 'string' ? body.nome.trim() : '',
@@ -52,6 +56,11 @@ exports.cadastrar = async (req, res) => {
 
 exports.exibirEdicao = async (req, res) => {
     const id = req.params.id;
+
+    if (!idValido(id)) {
+        return res.status(400).send('ID de produto inválido.');
+    }
+
     const produto = await produtoModel.buscarPorId(id);
 
     if (!produto) {
@@ -63,6 +72,11 @@ exports.exibirEdicao = async (req, res) => {
 
 exports.atualizar = async (req, res) => {
     const id = req.params.id;
+
+    if (!idValido(id)) {
+        return res.status(400).send('ID de produto inválido.');
+    }
+
     const produto = obterDados(req.body || {});
     produto.id = id;
 
@@ -83,6 +97,11 @@ exports.atualizar = async (req, res) => {
 
 exports.excluir = async (req, res) => {
     const id = req.params.id;
+
+    if (!idValido(id)) {
+        return res.status(400).send('ID de produto inválido.');
+    }
+
     const resultado = await produtoModel.excluir(id);
 
     if (resultado === 0) {
