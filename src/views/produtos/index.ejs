@@ -6,11 +6,23 @@
         <a href="/produtos/cadastrar" class="btn btn-warning">Cadastrar produto</a>
     </div>
 
+    <p id="contadorProdutos" class="text-secondary" aria-live="polite">
+        <%= produtos.length %> produto(s) cadastrado(s).
+    </p>
+
     <% if (produtos.length === 0) { %>
         <p class="alert alert-info">Nenhum produto cadastrado.</p>
     <% } else { %>
+        <div class="mb-3">
+            <label for="pesquisaProdutos" class="form-label">
+                Pesquisar produtos
+            </label>
+            <input type="search" id="pesquisaProdutos" class="form-control"
+                placeholder="Nome, marca ou embalagem">
+        </div>
+
         <div class="table-responsive">
-            <table class="table table-striped table-bordered align-middle">
+            <table id="tabelaProdutos" class="table table-striped table-bordered align-middle">
                 <thead class="table-light">
                     <tr>
                         <th scope="col">ID</th>
@@ -39,6 +51,39 @@
                 </tbody>
             </table>
         </div>
+
+        <p id="semResultados" class="alert alert-info" hidden>
+            Nenhum produto encontrado.
+        </p>
+
+        <script>
+            const pesquisa = document.getElementById('pesquisaProdutos');
+            const linhas = document.querySelectorAll('#tabelaProdutos tbody tr');
+            const contador = document.getElementById('contadorProdutos');
+            const aviso = document.getElementById('semResultados');
+
+            function normalizar(texto) {
+                return texto.toLowerCase().normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '');
+            }
+
+            pesquisa.addEventListener('input', () => {
+                const termo = normalizar(pesquisa.value.trim());
+                let total = 0;
+
+                linhas.forEach(linha => {
+                    const texto = [1, 2, 3].map(i =>
+                        linha.cells[i].textContent).join(' ');
+                    const corresponde = normalizar(texto).includes(termo);
+                    linha.hidden = !corresponde;
+                    if (corresponde) total++;
+                });
+
+                contador.textContent = total + ' de ' + linhas.length
+                    + ' produto(s) cadastrado(s).';
+                aviso.hidden = total !== 0;
+            });
+        </script>
     <% } %>
 </main>
 
