@@ -247,6 +247,13 @@ Para verificar o CRUD manualmente:
 
 O comando `npm test` executa `node --test`. Ainda não há testes automatizados versionados.
 
+## Capturas de tela do CRUD
+
+- [Listagem](docs/prints/01_produtos_cadastrados.png)
+- [Cadastro](docs/prints/04_cadastro.png)
+- [Edição](docs/prints/02_produto_edicao.png)
+- [Exclusão](docs/prints/03_exclusao_produto.png)
+
 ## Protótipos
 
 - [Protótipos da área do cliente (PDF)](docs/prototipos/cliente.pdf)
