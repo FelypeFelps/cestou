@@ -1,4 +1,4 @@
-<%- include('../components/header') %>
+﻿<%- include('../components/header') %>
 
 <main class="container py-4">
     <h1 class="h3 mb-4">Editar produto</h1>
@@ -11,19 +11,26 @@
         <div class="mb-3">
             <label for="nome" class="form-label">Nome</label>
             <input type="text" class="form-control" id="nome" name="nome"
-                value="<%= produto.nome %>" maxlength="150" required>
+                value="<%= produto.nome %>" maxlength="150" required
+                placeholder="Ex.: Arroz branco" pattern=".*\S.*"
+                title="Informe um nome que não seja apenas espaços."
+                autofocus>
         </div>
 
         <div class="mb-3">
             <label for="marca" class="form-label">Marca</label>
             <input type="text" class="form-control" id="marca" name="marca"
-                value="<%= produto.marca %>" maxlength="100" required>
+                value="<%= produto.marca %>" maxlength="100" required
+                placeholder="Ex.: Tio João" pattern=".*\S.*"
+                title="Informe uma marca que não seja apenas espaços.">
         </div>
 
         <div class="mb-3">
             <label for="embalagem" class="form-label">Embalagem</label>
             <input type="text" class="form-control" id="embalagem" name="embalagem"
-                value="<%= produto.embalagem %>" maxlength="50" required>
+                value="<%= produto.embalagem %>" maxlength="50" required
+                placeholder="Ex.: 5 kg" pattern=".*\S.*"
+                title="Informe uma embalagem que não seja apenas espaços.">
         </div>
 
         <button type="submit" class="btn btn-warning">Salvar alterações</button>
