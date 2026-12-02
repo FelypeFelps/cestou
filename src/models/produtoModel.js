@@ -3,7 +3,7 @@ const conexao = require('./conexao');
 
 async function listar() {
     const [produtos] = await conexao.execute(
-        'SELECT * FROM produtos ORDER BY id'
+        'SELECT * FROM produtos ORDER BY nome, marca, id'
     );
 
     return produtos;
