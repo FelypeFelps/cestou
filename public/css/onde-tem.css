@@ -1,0 +1,336 @@
+
+/* ===== TELA ONDE TEM ===== */
+
+.onde-tem-pagina {
+    background: #fff3e5;
+    min-height: 100vh;
+    padding: 30px max(5%, calc((100% - 1170px) / 2)) 50px;
+    color: #142b4d;
+    font-family: Arial, sans-serif;
+}
+
+.onde-tem-pagina h1 {
+    font-size: 38px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.onde-tem-subtitulo {
+    color: #536174;
+    margin-bottom: 25px;
+}
+
+/* Busca */
+
+.onde-tem-busca {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.onde-tem-busca input {
+    flex: 1;
+    height: 48px;
+    padding: 0 16px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    background: white;
+    color: #142b4d;
+}
+
+.onde-tem-busca button {
+    background: #164b9b;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 0 30px;
+    font-weight: 600;
+}
+
+/* Conteúdo */
+
+.onde-tem-conteudo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    align-items: stretch;
+}
+
+/* Lista de lojas */
+
+.lista-lojas {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lista-lojas-cabecalho {
+    margin-bottom: 5px;
+}
+
+.lista-lojas-cabecalho h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.lista-lojas-cabecalho p {
+    color: #536174;
+    font-size: 13px;
+    margin: 0;
+}
+
+.loja-card {
+    background: white;
+    border: 1px solid #e2ded8;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    min-height: 125px;
+}
+
+.loja-card-informacoes {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.loja-card-sigla {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: #fff0bd;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+    color: #142b4d;
+}
+
+.loja-card:nth-child(3) .loja-card-sigla {
+    background: #e8f0ff;
+}
+
+.loja-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.loja-card p {
+    font-size: 12px;
+    color: #536174;
+    margin: 0;
+}
+
+.loja-card-preco {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.loja-card-preco strong {
+    font-size: 19px;
+    color: #142b4d;
+}
+
+.loja-card-preco button {
+    background: white;
+    color: #164b9b;
+    border: 1px solid #164b9b;
+    border-radius: 8px;
+    padding: 8px 15px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Mapa ilustrativo */
+
+.mapa-ilustrativo {
+    background: white;
+    border: 1px solid #e2ded8;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 390px;
+}
+
+.mapa-area {
+    position: relative;
+    flex: 1;
+    min-height: 350px;
+    overflow: hidden;
+    background: #e9e8d8;
+}
+
+.mapa-parque {
+    position: absolute;
+    background: #b9d5a9;
+    border-radius: 30px;
+}
+
+.parque-um {
+    width: 140px;
+    height: 110px;
+    top: 15px;
+    left: 20px;
+}
+
+.parque-dois {
+    width: 170px;
+    height: 120px;
+    bottom: 15px;
+    right: 10px;
+}
+
+.mapa-rio {
+    position: absolute;
+    width: 130%;
+    height: 35px;
+    background: #a9d3df;
+    transform: rotate(-25deg);
+    top: 48%;
+    left: -15%;
+}
+
+.rua {
+    position: absolute;
+    background: #fff;
+    border: 1px solid #deded0;
+}
+
+.rua-um {
+    width: 120%;
+    height: 13px;
+    top: 30%;
+    left: -10%;
+    transform: rotate(15deg);
+}
+
+.rua-dois {
+    width: 120%;
+    height: 13px;
+    top: 70%;
+    left: -10%;
+    transform: rotate(-15deg);
+}
+
+.rua-tres {
+    width: 13px;
+    height: 120%;
+    top: -10%;
+    left: 30%;
+    transform: rotate(12deg);
+}
+
+.rua-quatro {
+    width: 13px;
+    height: 120%;
+    top: -10%;
+    left: 65%;
+    transform: rotate(12deg);
+}
+
+.rua-cinco {
+    width: 13px;
+    height: 120%;
+    top: -10%;
+    left: 85%;
+}
+
+.rua-seis {
+    width: 100%;
+    height: 10px;
+    top: 50%;
+    left: 0;
+    transform: rotate(8deg);
+}
+
+.rua-sete {
+    width: 100%;
+    height: 10px;
+    top: 88%;
+    left: 0;
+}
+
+.marcador-preco {
+    position: absolute;
+    z-index: 2;
+    background: white;
+    color: #142b4d;
+    border: 2px solid #164b9b;
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 2px 6px #0002;
+}
+
+.marcador-um {
+    top: 32%;
+    right: 12%;
+}
+
+.marcador-dois {
+    bottom: 25%;
+    left: 12%;
+}
+
+.marcador-usuario {
+    position: absolute;
+    z-index: 2;
+    width: 18px;
+    height: 18px;
+    border: 5px solid white;
+    background: #164b9b;
+    border-radius: 50%;
+    top: 53%;
+    left: 50%;
+    box-shadow: 0 1px 5px #0005;
+}
+
+.mapa-legenda {
+    padding: 12px;
+    text-align: center;
+    color: #536174;
+    font-size: 12px;
+}
+
+/* Celular */
+
+@media (max-width: 850px) {
+    .onde-tem-conteudo {
+        grid-template-columns: 1fr;
+    }
+
+    .mapa-ilustrativo {
+        min-height: 350px;
+    }
+}
+
+@media (max-width: 576px) {
+    .onde-tem-pagina {
+        padding: 25px 15px;
+    }
+
+    .onde-tem-pagina h1 {
+        font-size: 30px;
+    }
+
+    .loja-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .loja-card-preco {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+}

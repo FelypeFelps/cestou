@@ -1,0 +1,121 @@
+
+<%- include('../components/header') %>
+
+<link rel="stylesheet" href="/css/onde-tem.css">
+
+<main class="onde-tem-pagina">
+
+    <h1>Onde tem?</h1>
+
+    <p class="onde-tem-subtitulo">
+        Veja as lojas que têm o produto em estoque e a distância até elas.
+    </p>
+
+    <div class="onde-tem-busca">
+        <input
+            type="text"
+            value="<%= comparacao.nome %> · Tio João · 5 kg"
+            aria-label="Buscar produto"
+        >
+        <button type="button">Buscar</button>
+    </div>
+
+    <div class="onde-tem-conteudo">
+
+        <section class="lista-lojas">
+
+            <div class="lista-lojas-cabecalho">
+                <h2><%= lojas.length %> lojas com estoque</h2>
+                <p>Ordenadas por distância em linha reta</p>
+            </div>
+
+            <% const detalhes = [
+                { sigla: 'SJ', distancia: '650 m', atualizado: 'Hoje às 09:45' },
+                { sigla: 'BP', distancia: '450 m', atualizado: 'Hoje às 08:20' }
+            ]; %>
+
+            <% const lojasOrdenadas = [...lojas].sort((a, b) => {
+                const distancia = { 'Mercadinho Bom Preço': 450, 'Mercadinho São José': 650 };
+                return (distancia[a.loja] || 9999) - (distancia[b.loja] || 9999);
+            }); %>
+
+            <% lojasOrdenadas.forEach(loja => { %>
+
+                <% const detalhe = detalhes.find(d =>
+                    (loja.loja === 'Mercadinho São José' && d.sigla === 'SJ') ||
+                    (loja.loja === 'Mercadinho Bom Preço' && d.sigla === 'BP')
+                ); %>
+
+                <article class="loja-card">
+
+                    <div class="loja-card-informacoes">
+
+                        <div class="loja-card-sigla">
+                            <%= detalhe ? detalhe.sigla : 'LJ' %>
+                        </div>
+
+                        <div>
+                            <h3><%= loja.loja %></h3>
+
+                            <p>
+                                <%= detalhe ? detalhe.distancia : '' %>
+                                ·
+                                <%= detalhe ? detalhe.atualizado : '' %>
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="loja-card-preco">
+                        <strong>
+                            R$ <%= loja.preco.toFixed(2).replace('.', ',') %>
+                        </strong>
+
+                        <button type="button">
+                            Ver loja →
+                        </button>
+                    </div>
+
+                </article>
+
+            <% }) %>
+
+        </section>
+
+        <section class="mapa-ilustrativo">
+
+            <div class="mapa-area">
+
+                <div class="mapa-parque parque-um"></div>
+                <div class="mapa-parque parque-dois"></div>
+                <div class="mapa-rio"></div>
+
+                <div class="rua rua-um"></div>
+                <div class="rua rua-dois"></div>
+                <div class="rua rua-tres"></div>
+                <div class="rua rua-quatro"></div>
+                <div class="rua rua-cinco"></div>
+                <div class="rua rua-seis"></div>
+                <div class="rua rua-sete"></div>
+
+                <div class="marcador-preco marcador-um">
+                    R$ 26,49
+                </div>
+
+                <div class="marcador-preco marcador-dois">
+                    R$ 24,90
+                </div>
+
+                <div class="marcador-usuario"></div>
+
+            </div>
+
+            <span class="mapa-legenda">Mapa ilustrativo</span>
+
+        </section>
+
+    </div>
+
+</main>
+
+<%- include('../components/footer') %>
