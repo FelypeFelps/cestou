@@ -22,11 +22,14 @@
     <% if (erro) { %>
         <p class="alert alert-warning" role="alert"><%= erro %></p>
     <% } else if (produto) { %>
-        <section class="produto-destaque" aria-label="Produto selecionado">
+        <section class="produto-destaque d-flex flex-wrap align-items-center justify-content-between gap-3" aria-label="Produto selecionado">
             <div>
                 <h2><%= produto.nome %></h2>
                 <p><%= produto.marca %> · <%= produto.embalagem %></p>
             </div>
+            <% if (ofertas.length) { %>
+                <%- include('../lista/adicionar', { idProduto: produto.id }) %>
+            <% } %>
         </section>
 
         <% if (ofertas.length === 0) { %>
@@ -107,9 +110,12 @@
                                 <%= item.totalLojas %> <%= Number(item.totalLojas) === 1 ? 'loja' : 'lojas' %>
                             </p>
                         </div>
-                        <a class="btn btn-outline-primary btn-sm"
-                            href="/comparacao?produto=<%= item.id %>&amp;ordenar=<%= ordenar %>"
-                            aria-label="Comparar <%= item.nome %>, <%= item.marca %>, <%= item.embalagem %>">Comparar</a>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a class="btn btn-outline-primary btn-sm"
+                                href="/comparacao?produto=<%= item.id %>&amp;ordenar=<%= ordenar %>"
+                                aria-label="Comparar <%= item.nome %>, <%= item.marca %>, <%= item.embalagem %>">Comparar</a>
+                            <%- include('../lista/adicionar', { idProduto: item.id }) %>
+                        </div>
                     </li>
                 <% } %>
             </ul>

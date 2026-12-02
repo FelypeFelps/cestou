@@ -1,0 +1,29 @@
+<%- include('../components/header') %>
+
+<main class="container py-4">
+    <h1 class="h3 mb-3"><%= conta.tipo === 'loja' ? 'Pedidos da loja' : 'Meus pedidos' %></h1>
+    <% if (pedidos.length === 0) { %>
+        <p class="alert alert-info">Ainda não há pedidos.</p>
+        <% if (conta.tipo === 'pessoa') { %>
+            <a class="btn btn-warning" href="/minha-lista">Ver minha lista</a>
+        <% } %>
+    <% } else { %>
+        <ul class="list-group">
+            <% for (const pedido of pedidos) { %>
+                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="text-break">
+                        <strong>Pedido nº <%= pedido.id %></strong>
+                        <span class="badge text-bg-light"><%= rotulos[pedido.status] %></span>
+                        <div><%= conta.tipo === 'loja' ? pedido.cliente_nome : pedido.loja_nome %></div>
+                        <div class="small text-secondary">
+                            <%= pedido.criado_em.toLocaleString('pt-BR') %> · <%= formatarMoeda(pedido.total) %>
+                        </div>
+                    </div>
+                    <a class="btn btn-outline-primary btn-sm" href="/pedidos/<%= pedido.id %>">Ver pedido</a>
+                </li>
+            <% } %>
+        </ul>
+    <% } %>
+</main>
+
+<%- include('../components/footer') %>

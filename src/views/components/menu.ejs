@@ -35,6 +35,14 @@
                 <li class="nav-item">
                     <a class="nav-link px-3 rounded <%= ativo === 'produtos' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/produtos"><%= usuarioAtual?.tipo === 'loja' ? 'Meus produtos' : 'Produtos' %></a>
                 </li>
+                <% if (usuarioAtual?.tipo !== 'loja') { %>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 rounded <%= ativo === 'lista' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/minha-lista">Minha lista</a>
+                    </li>
+                <% } %>
+                <li class="nav-item">
+                    <a class="nav-link px-3 rounded <%= ativo === 'pedidos' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/pedidos"><%= usuarioAtual?.tipo === 'loja' ? 'Pedidos da loja' : 'Meus pedidos' %></a>
+                </li>
             </ul>
 
             <!-- Lado direito: bairro e conta -->

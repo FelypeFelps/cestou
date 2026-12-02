@@ -1,0 +1,44 @@
+<%- include('../components/header') %>
+
+<main class="container py-4">
+    <a class="btn btn-outline-secondary btn-sm mb-3" href="/minha-lista">Voltar à lista</a>
+    <h1 class="h3">Revisar pedido</h1>
+    <p class="text-secondary text-break"><%= loja.nome %></p>
+    <% if (erro) { %>
+        <p class="alert alert-warning" role="alert"><%= erro %></p>
+    <% } %>
+    <ul class="list-group mb-3">
+        <% for (const item of loja.itens.values()) { %>
+            <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <span class="text-break"><%= item.quantidade %> × <%= item.nome %> · <%= item.marca %> · <%= item.embalagem %></span>
+                <strong><%= formatarMoeda(item.subtotal / 100) %></strong>
+            </li>
+        <% } %>
+    </ul>
+    <p class="fs-5">Total dos produtos <strong><%= formatarMoeda(loja.centavos / 100) %></strong></p>
+    <form action="/minha-lista/confirmar/<%= loja.id %>" method="POST" class="card card-body">
+        <input type="hidden" name="versao" value="<%= versao %>">
+        <fieldset class="mb-3">
+            <legend class="h5">Como quer receber?</legend>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="recebimento" value="retirada" id="retirada"
+                    <%= dados.recebimento === 'retirada' ? 'checked' : '' %>>
+                <label class="form-check-label" for="retirada">Retirada na loja</label>
+            </div>
+            <% if (loja.endereco) { %><p class="small text-secondary ms-4 mb-2 text-break"><%= loja.endereco %></p><% } %>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="recebimento" value="entrega" id="entrega"
+                    <%= dados.recebimento === 'entrega' ? 'checked' : '' %>>
+                <label class="form-check-label" for="entrega">Entrega</label>
+            </div>
+        </fieldset>
+        <div class="mb-3">
+            <label class="form-label" for="endereco">Endereço (para entrega)</label>
+            <input class="form-control" name="endereco" id="endereco" maxlength="255" autocomplete="street-address"
+                value="<%= dados.endereco %>" placeholder="Rua, número, bairro e complemento">
+        </div>
+        <button class="btn btn-warning align-self-start">Confirmar pedido</button>
+    </form>
+</main>
+
+<%- include('../components/footer') %>

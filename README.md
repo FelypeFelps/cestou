@@ -75,9 +75,15 @@ A proposta do Cestou é reunir produtos e preços dos comércios locais em um s�
 
 A página inicial mantém um exemplo com preços ilustrativos. As telas de busca, comparação e detalhes exibem os dados do MySQL.
 
+## Lista de compras e pedidos
+
+- Entre com uma conta de pessoa e use **Comparar preços → Adicionar à lista**. Em **Minha lista**, ajuste as quantidades, remova itens e compare o valor da cesta por loja.
+- Nos resultados de **Total por loja**, cestas completas aparecem primeiro, da mais barata à mais cara. Consulte também os subtotais e os itens que faltam nas lojas com ofertas parciais.
+- Selecione **Revisar pedido** em uma loja com cesta completa, escolha retirada ou entrega e confirme. Na entrega, informe o endereço. O total exibido corresponde aos produtos.
+- Acompanhe o pedido em **Meus pedidos**. Com uma conta de loja, abra **Pedidos da loja** para atualizar o status dos pedidos recebidos.
+
 ## Funcionalidades previstas
 
-- Lista de compras e pedidos.
 - Estoque por produto e localização por distância.
 
 ## Banco de dados
@@ -95,6 +101,8 @@ O banco `cestou_p2` usa as tabelas `contas` e `produtos`. A tabela `contas` guar
 | descricao | VARCHAR(255) | Opcional |
 
 O script de criação do banco está disponível em [database/schema.sql](database/schema.sql).
+
+A migração [database/002-lista-pedidos.sql](database/002-lista-pedidos.sql) cria `lista_itens`, `pedidos` e `pedido_itens`. Os pedidos guardam o preço, a quantidade e a descrição de cada item no momento da confirmação.
 
 Ao reaplicar o script em uma instalação anterior, os produtos existentes continuam na listagem pública. A comparação apresenta as ofertas com preço publicadas pelas lojas.
 
@@ -172,7 +180,8 @@ cestou/
 ├── .gitignore
 ├── README.md
 ├── database/
-│   └── schema.sql
+│   ├── schema.sql
+│   └── 002-lista-pedidos.sql
 ├── docs/
 │   ├── prints/
 │   │   ├── 01_produtos_cadastrados.png
@@ -260,9 +269,9 @@ npm ci
 
 ### 2. Criar o banco de dados
 
-Abra o arquivo `database/schema.sql` no MySQL Workbench e execute todo o script.
+No MySQL Workbench, execute todo o arquivo `database/schema.sql` e depois `database/002-lista-pedidos.sql`.
 
-O script cria ou atualiza o banco `cestou_p2`. Se você já tem uma instalação anterior, execute o script completo novamente antes de iniciar a aplicação.
+Os scripts criam ou atualizam o banco `cestou_p2`. Em uma instalação anterior, execute os dois scripts antes de iniciar a aplicação.
 
 Para conferir:
 
@@ -282,6 +291,7 @@ Dentro do MySQL, utilize o comando SOURCE com o caminho correspondente ao arquiv
 
 ```sql
 SOURCE C:/Projetos/Cestou/database/schema.sql;
+SOURCE C:/Projetos/Cestou/database/002-lista-pedidos.sql;
 ```
 
 ### 3. Configurar as variáveis de ambiente

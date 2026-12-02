@@ -1,0 +1,42 @@
+<%- include('../components/header') %>
+
+<main class="container py-4">
+    <a class="btn btn-outline-secondary btn-sm mb-3" href="/pedidos">Voltar aos pedidos</a>
+    <h1 class="h3 mb-3">Pedido nº <%= pedido.id %></h1>
+    <p class="mb-1">Status <strong><%= rotulos[pedido.status] %></strong></p>
+    <p class="small text-secondary">Atualizado em <%= pedido.atualizado_em.toLocaleString('pt-BR') %></p>
+    <dl class="row text-break">
+        <dt class="col-sm-3">Loja</dt><dd class="col-sm-9"><%= pedido.loja_nome %></dd>
+        <% if (conta.tipo === 'loja') { %>
+            <dt class="col-sm-3">Cliente</dt><dd class="col-sm-9"><%= pedido.cliente_nome %></dd>
+        <% } %>
+        <dt class="col-sm-3">Recebimento</dt>
+        <dd class="col-sm-9">
+            <% if (pedido.recebimento === 'entrega') { %>
+                Entrega em <%= pedido.endereco_entrega %>
+            <% } else { %>
+                Retirada na loja<%= pedido.loja_endereco ? ' · ' + pedido.loja_endereco : '' %>
+            <% } %>
+        </dd>
+    </dl>
+    <ul class="list-group mb-3">
+        <% for (const item of itens) { %>
+            <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <span class="text-break"><%= item.quantidade %> × <%= item.nome %> · <%= item.marca %> · <%= item.embalagem %></span>
+                <span><%= formatarMoeda(item.preco_unitario) %> por unidade</span>
+            </li>
+        <% } %>
+    </ul>
+    <p class="fs-5">Total dos produtos <strong><%= formatarMoeda(pedido.total) %></strong></p>
+    <% if (proximos.length) { %>
+        <form method="POST" action="/pedidos/<%= pedido.id %>/status" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="anterior" value="<%= pedido.status %>">
+            <% for (const status of proximos) { %>
+                <button class="btn <%= status === 'cancelado' ? 'btn-outline-danger' : 'btn-warning' %>"
+                    name="status" value="<%= status %>"><%= status === 'cancelado' ? 'Cancelar pedido' : 'Marcar como ' + rotulos[status].toLowerCase() %></button>
+            <% } %>
+        </form>
+    <% } %>
+</main>
+
+<%- include('../components/footer') %>

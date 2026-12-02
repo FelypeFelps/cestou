@@ -1,0 +1,8 @@
+<% if (conta?.tipo === 'pessoa') { %>
+    <form action="/minha-lista/itens" method="POST" class="m-0">
+        <input type="hidden" name="produto" value="<%= idProduto %>">
+        <button type="submit" class="btn btn-warning btn-sm">Adicionar à lista</button>
+    </form>
+<% } else if (!conta) { %>
+    <a class="btn btn-outline-primary btn-sm" href="/conta/entrar">Entrar para adicionar</a>
+<% } %>
