@@ -55,21 +55,27 @@ function conter(texto) {
     return '%' + texto.replace(/[!%_]/g, '!$&') + '%';
 }
 
-async function buscarCatalogo(busca) {
+async function buscarCatalogo(busca, { categoria = '', sugestoes = false } = {}) {
+    const parametros = [conter(busca)];
+    if (categoria) parametros.push(categoria);
+
     const [produtos] = await conexao.execute(
         `SELECT produto.id, produto.nome, produto.marca,
                 produto.embalagem, catalogo.totalLojas
          FROM produtos produto
          JOIN (
              SELECT MIN(p.id) AS id,
-                    COUNT(DISTINCT p.loja_id) AS totalLojas
+                    COUNT(DISTINCT p.loja_id) AS totalLojas,
+                    COUNT(DISTINCT CASE WHEN p.estoque IS NULL OR p.estoque > 0 THEN p.loja_id END) AS lojasDisponiveis
              ${ofertasPublicas}
              WHERE p.preco IS NOT NULL AND ${filtroProduto}
              GROUP BY ${identidade.join(', ')}
+             ${categoria ? 'HAVING MAX(p.categoria = ?) = 1' : ''}
          ) catalogo ON catalogo.id = produto.id
-         ORDER BY produto.nome, produto.marca,
-                  produto.embalagem, produto.id`,
-        [conter(busca)]
+         ORDER BY ${sugestoes ? 'catalogo.lojasDisponiveis DESC, catalogo.totalLojas DESC,' : ''}
+                  produto.nome, produto.marca, produto.embalagem, produto.id
+         ${sugestoes ? 'LIMIT 6' : ''}`,
+        parametros
     );
 
     return produtos;

@@ -1,6 +1,6 @@
 <%- include('../components/header') %>
 
-<div class="home-page">
+<main class="home-page">
     <section class="home-hero" aria-labelledby="home-title">
         <div class="container">
             <div class="row align-items-center gy-5 gx-lg-5">
@@ -8,11 +8,18 @@
                     <h1 id="home-title" class="home-title mb-4">
                         Compare preços nos <span>mercadinhos do bairro.</span>
                     </h1>
-                    <p class="home-description mb-4">
+                    <p class="home-description mb-3">
                         Busque produtos e compare os preços informados pelos mercadinhos da cidade.
                     </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <a class="btn btn-warning" href="/comparacao">Comparar preços</a>
+
+                    <form action="/comparacao" method="get" class="home-search mb-3">
+                        <label for="homeBusca" class="visually-hidden">Buscar produto</label>
+                        <input class="form-control" type="search" id="homeBusca" name="q"
+                            placeholder="Nome, marca ou embalagem" maxlength="150">
+                        <button class="btn btn-warning fw-semibold" type="submit">Buscar</button>
+                    </form>
+
+                    <div>
                         <% if (typeof conta === 'undefined' || !conta) { %>
                             <a class="btn btn-outline-light" href="/conta/cadastro?tipo=loja">Cadastrar minha loja</a>
                         <% } else if (conta.tipo === 'loja') { %>
@@ -24,15 +31,15 @@
                 </div>
 
                 <div class="col-lg-5">
-                    <figure class="home-comparison mb-0">
-                        <div class="home-product">
-                            <h2 class="h5 fw-bold mb-1"><%= produto.nome %></h2>
-                            <p class="home-package mb-3"><%= produto.embalagem %></p>
+                    <section class="home-product" aria-labelledby="homeDestaque">
+                        <% if (ofertas.length) { %>
+                            <p class="home-package fw-semibold mb-2">Preços em destaque</p>
+                            <h2 id="homeDestaque" class="h5 fw-bold mb-1 text-break"><%= produto.nome %></h2>
+                            <p class="home-package mb-2 text-break"><%= produto.marca %> · <%= produto.embalagem %></p>
 
                             <table class="home-prices w-100">
                                 <caption class="visually-hidden">
-                                    Exemplo de preços de um mesmo produto em três mercadinhos.
-                                    Dados ilustrativos.
+                                    Preços publicados para <%= produto.nome %>
                                 </caption>
                                 <thead class="visually-hidden">
                                     <tr>
@@ -41,37 +48,65 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <% produto.ofertas.forEach(oferta => { %>
-                                        <tr class="<%= oferta.preco === produto.menorPreco ? 'home-lowest-price' : '' %>">
-                                            <th scope="row"><%= oferta.loja %></th>
-
-                                            <% if (oferta.preco === null) { %>
-                                                <td class="home-unavailable">Sem estoque</td>
-                                            <% } else { %>
-                                                <td>
-                                                    <%= oferta.preco.toLocaleString('pt-BR', {
-                                                        style: 'currency',
-                                                        currency: 'BRL'
-                                                    }) %>
-                                                </td>
-                                            <% } %>
+                                    <% for (const oferta of ofertas) { %>
+                                        <% const menor = oferta.estoque !== 0 && oferta.preco === menorPreco; %>
+                                        <tr class="<%= menor ? 'home-lowest-price' : '' %>">
+                                            <th scope="row" class="text-break"><%= oferta.loja_nome %></th>
+                                            <td>
+                                                <%= moeda.format(Number(oferta.preco)) %>
+                                                <% if (menor) { %>
+                                                    <small class="home-offer-note d-block">Menor preço</small>
+                                                <% } %>
+                                                <% if (oferta.estoque === 0) { %>
+                                                    <small class="home-offer-note d-block">Sem estoque</small>
+                                                <% } else if (oferta.estoque === null) { %>
+                                                    <small class="home-offer-note d-block">Estoque não informado</small>
+                                                <% } %>
+                                            </td>
                                         </tr>
-                                    <% }); %>
+                                    <% } %>
                                 </tbody>
                             </table>
-                        </div>
-                        <figcaption class="mt-3">
-                            Exemplo de comparação. Preços e disponibilidade ilustrativos.
-                        </figcaption>
-                    </figure>
+                            <a class="btn btn-outline-primary btn-sm mt-2"
+                                href="/comparacao?produto=<%= produto.id %>">Ver todas as ofertas</a>
+                        <% } else { %>
+                            <h2 id="homeDestaque" class="h5 fw-bold">Preços em destaque</h2>
+                            <p class="mb-0">As lojas ainda não publicaram ofertas para comparar.</p>
+                        <% } %>
+                    </section>
                 </div>
             </div>
         </div>
     </section>
 
-    <div class="container py-4">
-        <p class="mb-0">A proposta é economizar tempo nas compras e fortalecer o comércio local.</p>
+    <div class="container py-4 py-lg-5">
+        <section aria-labelledby="homeCategorias">
+            <h2 id="homeCategorias" class="h4 fw-bold mb-3">Buscar por categoria</h2>
+            <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
+                <% for (const [codigo, nome] of Object.entries(categorias)) { %>
+                    <li><a class="btn btn-outline-primary"
+                        href="/comparacao?categoria=<%= codigo %>"><%= nome %></a></li>
+                <% } %>
+            </ul>
+        </section>
+
+        <% if (sugestoes.length) { %>
+            <section class="mt-4 mt-lg-5" aria-labelledby="homeSugestoes">
+                <h2 id="homeSugestoes" class="h4 fw-bold mb-3">Sugestões de produtos</h2>
+                <ul class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 list-unstyled mb-0">
+                    <% for (const item of sugestoes) { %>
+                        <li class="col">
+                            <a class="home-suggestion d-block h-100 p-3 text-break"
+                                href="/comparacao?produto=<%= item.id %>">
+                                <strong class="d-block"><%= item.nome %></strong>
+                                <small class="home-package"><%= item.marca %> · <%= item.embalagem %></small>
+                            </a>
+                        </li>
+                    <% } %>
+                </ul>
+            </section>
+        <% } %>
     </div>
-</div>
+</main>
 
 <%- include('../components/footer') %>

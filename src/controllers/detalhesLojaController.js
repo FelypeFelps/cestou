@@ -1,5 +1,6 @@
 const lojaModel = require('../models/lojaModel');
 const avaliacaoModel = require('../models/avaliacaoModel');
+const categorias = require('../models/categoriasProduto');
 
 exports.redirecionar = (req, res) => {
     res.redirect('/onde-tem');
@@ -77,6 +78,10 @@ exports.exibir = async (req, res) => {
 
     if (busca.has('q')) {
         comparacao.set('q', busca.get('q'));
+    }
+
+    if (typeof req.query.categoria === 'string' && Object.hasOwn(categorias, req.query.categoria)) {
+        comparacao.set('categoria', req.query.categoria);
     }
 
     const voltar = veioDaComparacao

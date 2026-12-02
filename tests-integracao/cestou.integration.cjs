@@ -147,9 +147,15 @@ async function verificarAplicacao(origem, conexao, contexto) {
     const nomeA = 'Aurora Atualizada Integração';
     const nomeB = 'Cajueiro Integração';
     const produto = { nome: 'Café Integração Cestou', marca: 'Marca Integração', descricao: 'Compra de teste.' };
-    const pacoteA = { ...produto, embalagem: '500g', preco: '8,40', estoque: '7' };
+    const pacoteA = { ...produto, embalagem: '500g', preco: '8,40', estoque: '7', categoria: 'alimentos' };
     const pacoteB = { ...produto, embalagem: '500 g', preco: '9,20', estoque: '8' };
     const coordenadas = { loja_latitude: '-5.812340', loja_longitude: '-46.143210' };
+
+    const inicioSemOfertas = status(await visitante('/'), 200);
+    assert.match(inicioSemOfertas, /As lojas ainda não publicaram ofertas/);
+    assert.match(inicioSemOfertas, /action="\/comparacao" method="get"/);
+    assert.match(inicioSemOfertas, /type="search" id="homeBusca" name="q"/);
+    assert.match(inicioSemOfertas, /href="\/comparacao\?categoria=alimentos"/);
 
     redirecionamento(await visitante('/produtos/cadastrar'), '/conta/entrar?tipo=loja');
     redirecionamento(await visitante('/conta/editar'), /^\/conta\/entrar(?:\?|$)/);
@@ -193,6 +199,7 @@ async function verificarAplicacao(origem, conexao, contexto) {
     assert.match(diretorio, /data-(?:longitude|lng|lon)="-46\.14321(?:0)?"/);
 
     status(await lojaA('/produtos/cadastrar', { ...pacoteA, estoque: '-1' }), 400);
+    status(await lojaA('/produtos/cadastrar', { ...pacoteA, categoria: 'invalida' }), 400);
     redirecionamento(await lojaA('/produtos/cadastrar', pacoteA), '/produtos');
     redirecionamento(await lojaB('/produtos/cadastrar', pacoteB), '/produtos');
     const ofertaA = await ofertaDaLoja(contaA.id);
@@ -203,6 +210,20 @@ async function verificarAplicacao(origem, conexao, contexto) {
     status(await lojaB('/produtos/excluir/' + ofertaA.id, {}), 404);
 
     const comparar = '/comparacao?produto=' + ofertaA.id;
+    const inicioComOfertas = status(await visitante('/'), 200);
+    assert.match(inicioComOfertas, /Sugestões de produtos/);
+    assert(inicioComOfertas.includes('href="' + comparar + '"'));
+    assert.match(linhaDaLoja(inicioComOfertas, nomeA), /8,40[\s\S]*Menor preço/i);
+    assert.match(linhaDaLoja(inicioComOfertas, nomeB), /9,20/);
+
+    const alimentos = status(await visitante('/comparacao?categoria=alimentos&q=cafe'), 200);
+    assert.match(linhaDaLoja(alimentos, nomeA), /8,40/);
+    assert.match(linhaDaLoja(alimentos, nomeB), /9,20/,
+        'A categoria filtra o catálogo e a comparação mantém todas as lojas que vendem o mesmo produto.');
+    const bebidas = status(await visitante('/comparacao?categoria=bebidas'), 200);
+    assert.match(bebidas, /Nenhum produto publicado nesta categoria/);
+    assert.doesNotMatch(bebidas, /Café Integração Cestou/);
+
     let comparacao = status(await visitante(comparar), 200);
     assert.match(linhaDaLoja(comparacao, nomeA), /8,40[\s\S]*Menor preço/i);
     assert.match(linhaDaLoja(comparacao, nomeB), /9,20/);
@@ -226,6 +247,10 @@ async function verificarAplicacao(origem, conexao, contexto) {
     assert.match(linhaDaLoja(comparacao, nomeB), /sem estoque|indispon[ií]vel|esgotado/i);
     assert.doesNotMatch(linhaDaLoja(comparacao, nomeB), /Menor preço/i);
     assert.match(linhaDaLoja(comparacao, nomeA), /Menor preço/i);
+    const inicioSemEstoque = status(await visitante('/'), 200);
+    assert.match(linhaDaLoja(inicioSemEstoque, nomeB), /7,50[\s\S]*Sem estoque/i);
+    assert.doesNotMatch(linhaDaLoja(inicioSemEstoque, nomeB), /Menor preço/i);
+    assert.match(linhaDaLoja(inicioSemEstoque, nomeA), /8,40[\s\S]*Menor preço/i);
     const disponiveis = status(await visitante('/onde-tem?q=' + encodeURIComponent(produto.nome)), 200);
     assert(disponiveis.includes(nomeA) && !disponiveis.includes(nomeB));
 

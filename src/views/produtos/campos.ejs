@@ -37,6 +37,16 @@
 </div>
 
 <div class="mb-3">
+    <label for="categoria" class="form-label">Categoria (opcional)</label>
+    <select class="form-select" id="categoria" name="categoria">
+        <option value="">Sem categoria</option>
+        <% for (const [codigo, nome] of Object.entries(categorias)) { %>
+            <option value="<%= codigo %>" <%= produto.categoria === codigo ? 'selected' : '' %>><%= nome %></option>
+        <% } %>
+    </select>
+</div>
+
+<div class="mb-3">
     <label for="descricao" class="form-label">Descrição (opcional)</label>
     <textarea class="form-control" id="descricao" name="descricao" rows="3"
         maxlength="255"><%= produto.descricao ?? '' %></textarea>

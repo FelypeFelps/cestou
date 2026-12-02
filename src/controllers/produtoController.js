@@ -1,4 +1,5 @@
 const produtoModel = require('../models/produtoModel');
+const categorias = require('../models/categoriasProduto');
 
 const ESTOQUE_MAXIMO = 4294967295;
 
@@ -8,10 +9,12 @@ function idValido(id) {
 
 function obterDados(body) {
     const texto = campo => typeof body[campo] === 'string' ? body[campo].trim() : '';
+    const categoria = body.categoria ?? '';
     return {
         nome: texto('nome'),
         marca: texto('marca'),
         embalagem: texto('embalagem'),
+        categoria: typeof categoria === 'string' ? categoria.trim() : null,
         preco: texto('preco'),
         estoque: texto('estoque'),
         descricao: texto('descricao')
@@ -36,6 +39,10 @@ function validarProduto(produto, requerEstoque) {
         return 'Verifique o tamanho dos campos informados.';
     }
 
+    if (produto.categoria !== '' && !Object.hasOwn(categorias, produto.categoria)) {
+        return 'Selecione uma categoria válida.';
+    }
+
     if (!/^\d{1,8}(?:[.,]\d{1,2})?$/.test(produto.preco) ||
         Number(produto.preco.replace(',', '.')) <= 0) {
         return 'Informe um preço maior que zero com até duas casas decimais.';
@@ -58,14 +65,14 @@ exports.listar = async (req, res) => {
 };
 
 exports.exibirCadastro = (req, res) => {
-    res.render('produtos/cadastro', { produto: obterDados({}), erro: null, requerEstoque: true });
+    res.render('produtos/cadastro', { produto: obterDados({}), categorias, erro: null, requerEstoque: true });
 };
 
 exports.cadastrar = async (req, res) => {
     const produto = obterDados(req.body || {});
     const erro = validarProduto(produto, true);
     if (erro) {
-        return res.status(400).render('produtos/cadastro', { produto, erro, requerEstoque: true });
+        return res.status(400).render('produtos/cadastro', { produto, categorias, erro, requerEstoque: true });
     }
 
     await produtoModel.cadastrar({ ...produto, estoque: numeroDoEstoque(produto.estoque) }, req.conta.id);
@@ -83,7 +90,7 @@ exports.exibirEdicao = async (req, res) => {
     }
 
     res.render('produtos/editar', {
-        produto, estoqueAnterior: produto.estoque, erro: null, requerEstoque: produto.estoque !== null
+        produto, categorias, estoqueAnterior: produto.estoque, erro: null, requerEstoque: produto.estoque !== null
     });
 };
 
@@ -99,6 +106,10 @@ exports.atualizar = async (req, res) => {
 
     const body = req.body || {};
     const produto = { ...obterDados(body), id };
+    const informouCategoria = Object.hasOwn(body, 'categoria');
+    if (!informouCategoria) {
+        produto.categoria = atual.categoria ?? '';
+    }
     if (!Object.hasOwn(body, 'estoque')) {
         produto.estoque = String(atual.estoque ?? '');
     }
@@ -108,10 +119,14 @@ exports.atualizar = async (req, res) => {
     const requerEstoque = atual.estoque !== null;
     const erro = anteriorValido ? validarProduto(produto, requerEstoque) : 'Confira o estoque informado.';
     if (erro) {
-        return res.status(400).render('produtos/editar', { produto, estoqueAnterior, erro, requerEstoque });
+        return res.status(400).render('produtos/editar', { produto, categorias, estoqueAnterior, erro, requerEstoque });
     }
 
-    const salvo = { ...produto, estoque: numeroDoEstoque(produto.estoque) };
+    const salvo = {
+        ...produto,
+        categoria: informouCategoria ? produto.categoria : undefined,
+        estoque: numeroDoEstoque(produto.estoque)
+    };
     const resultado = await produtoModel.atualizar(id, salvo, req.conta.id, estoqueAnterior);
     if (resultado === 0) {
         const recente = await produtoModel.buscarPorId(id, req.conta.id);
@@ -121,7 +136,7 @@ exports.atualizar = async (req, res) => {
         if (recente.estoque !== estoqueAnterior) {
             produto.estoque = recente.estoque;
             return res.status(409).render('produtos/editar', {
-                produto, estoqueAnterior: recente.estoque, requerEstoque: recente.estoque !== null,
+                produto, categorias, estoqueAnterior: recente.estoque, requerEstoque: recente.estoque !== null,
                 erro: 'O estoque mudou enquanto o produto estava aberto. Confira a quantidade atual e salve novamente.'
             });
         }

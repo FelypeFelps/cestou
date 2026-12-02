@@ -45,7 +45,7 @@ A proposta do Cestou é reunir produtos e preços dos comércios locais em um s�
 
 ### Gerenciamento de produtos
 
-- Cadastro de produtos com nome, marca, embalagem, preço, estoque e descrição opcional.
+- Cadastro de produtos com nome, marca, embalagem, preço, estoque, categoria opcional e descrição opcional.
 - Disponibilidade na tabela de produtos e data da última alteração do preço nas ofertas.
 - Edição e exclusão disponíveis para a loja proprietária de cada produto.
 - Listagem dos produtos cadastrados.
@@ -67,14 +67,14 @@ A proposta do Cestou é reunir produtos e preços dos comércios locais em um s�
 
 ### Área do cliente
 
-- Página inicial com exemplo de comparação de preços.
+- Página inicial com busca por nome, marca ou embalagem, filtro por categoria, sugestões do catálogo e preços publicados em destaque.
 - Comparação por nome, marca e embalagem, com tratamento de variações de formatação como `500 g` e `500g`. Ofertas com estoque zero ficam visíveis. O destaque de menor preço considera ofertas com estoque positivo ou ainda não informado.
 - Tela Onde tem?, com busca por produto ou loja, filtro por bairro e mapa das lojas que cadastraram coordenadas. A pessoa pode autorizar o navegador a calcular a distância em linha reta e ordenar os resultados.
 - Detalhes da loja com as ofertas publicadas e atalhos de mapa e WhatsApp quando há endereço ou número cadastrado.
 - Cabeçalho, menu e rodapé compartilhados.
 - Layout responsivo utilizando Bootstrap e CSS.
 
-A página inicial mantém um exemplo com preços ilustrativos. As telas de busca, comparação e detalhes exibem os dados do MySQL.
+A página inicial e as telas de busca, comparação e detalhes exibem os dados do MySQL. Produtos sem categoria continuam na busca geral.
 
 ## Lista de compras e pedidos
 
@@ -108,6 +108,7 @@ O banco `cestou_p2` usa as tabelas `contas` e `produtos`. A tabela `contas` guar
 | nome | VARCHAR(150) | NOT NULL |
 | marca | VARCHAR(100) | NOT NULL |
 | embalagem | VARCHAR(50) | NOT NULL |
+| categoria | VARCHAR(20) | Opcional, usada para filtrar o catálogo |
 | loja_id | INT | Referência a `contas.id` |
 | preco | DECIMAL(10,2) | Preço em reais |
 | descricao | VARCHAR(255) | Opcional |
@@ -142,7 +143,6 @@ O arquivo `produtoModel.js` contém as seguintes funções:
 | cadastrar(produto, lojaId) | Insere um produto vinculado à loja. |
 | atualizar(id, produto, lojaId) | Atualiza um produto da loja. |
 | excluir(id, lojaId) | Remove um produto da loja. |
-| obterComparacao() | Retorna dados ilustrativos de comparação de preços. |
 
 O componente `header.ejs` abre o documento HTML, carrega os estilos compartilhados e inclui o menu de navegação. O componente `footer.ejs` apresenta o rodapé, carrega o JavaScript do Bootstrap e encerra o documento HTML.
 
@@ -169,7 +169,7 @@ O Controller recebe o resultado do Model e renderiza uma View ou redireciona o u
 | Método | Rota | Finalidade |
 |---|---|---|
 | GET | / | Página inicial |
-| GET | /comparacao | Pesquisa e comparação de ofertas publicadas |
+| GET | /comparacao | Pesquisa, filtro por categoria e comparação de ofertas publicadas |
 | GET | /onde-tem | Busca de lojas e filtro por bairro |
 | GET | /detalhes-loja/:id | Perfil público e ofertas de uma loja |
 | GET | /conta | Perfil da conta atual |
@@ -197,7 +197,8 @@ cestou/
 │   ├── schema.sql
 │   ├── 002-lista-pedidos.sql
 │   ├── 003-estoque-localizacao.sql
-│   └── 004-avaliacoes-lojas.sql
+│   ├── 004-avaliacoes-lojas.sql
+│   └── 005-categorias-produtos.sql
 ├── docs/
 │   ├── prints/
 │   │   ├── 01_produtos_cadastrados.png
@@ -291,12 +292,15 @@ No MySQL Workbench, execute os seguintes arquivos, nesta ordem:
 2. `database/002-lista-pedidos.sql`
 3. `database/003-estoque-localizacao.sql`
 4. `database/004-avaliacoes-lojas.sql`
+5. `database/005-categorias-produtos.sql`
 
 Use a mesma sequência para atualizar instalações existentes.
 
 Os scripts criam ou atualizam o banco `cestou_p2`.
 
 A migração `004-avaliacoes-lojas.sql` cria a tabela de avaliações e acrescenta os campos de horário de funcionamento, formas de pagamento, retirada e entrega à tabela de contas.
+
+A migração `005-categorias-produtos.sql` adiciona a categoria opcional dos produtos. Cada lojista pode preencher a categoria de ofertas existentes na edição do produto.
 
 Para conferir:
 
@@ -321,6 +325,7 @@ SOURCE C:/Projetos/Cestou/database/schema.sql;
 SOURCE C:/Projetos/Cestou/database/002-lista-pedidos.sql;
 SOURCE C:/Projetos/Cestou/database/003-estoque-localizacao.sql;
 SOURCE C:/Projetos/Cestou/database/004-avaliacoes-lojas.sql;
+SOURCE C:/Projetos/Cestou/database/005-categorias-produtos.sql;
 ```
 
 
@@ -400,7 +405,7 @@ O comando cria três lojas de exemplo e quatro ofertas por loja. Para repetir, u
 
 ### Testes automatizados
 
-Os testes automatizados estão no arquivo `test/produtoModel.test.js` e utilizam módulos nativos do Node.js.
+Os testes unitários estão no diretório `test/` e utilizam módulos nativos do Node.js.
 
 Execute:
 
@@ -410,12 +415,8 @@ npm test
 
 Os testes verificam:
 
-- A estrutura dos dados da comparação de preços.
-- A identificação correta do menor preço.
-- O tratamento de produtos indisponíveis na comparação ilustrativa.
 - A existência das funções responsáveis pelas operações do CRUD.
-
-Na execução realizada em 02/12/2026, os quatro testes foram aprovados.
+- A ordenação das lojas por avaliação, incluindo empates e lojas sem notas.
 
 Para testar os fluxos reais com MySQL, configure uma instância de testes e execute no PowerShell 7.
 
@@ -428,7 +429,7 @@ $env:CESTOU_TEST_DB_PASSWORD = Read-Host -MaskInput 'Senha do MySQL de testes'
 npm run test:integracao
 ```
 
-A conta do MySQL de testes precisa criar e remover o banco temporário `cestou_teste_*`. A suíte usa esse banco para testar contas, estoque, comparação e pedidos.
+A conta do MySQL de testes precisa criar e remover o banco temporário `cestou_teste_*`. A suíte usa esse banco para testar a página inicial, contas, estoque, comparação, pedidos e avaliações.
 
 ### Testes manuais
 

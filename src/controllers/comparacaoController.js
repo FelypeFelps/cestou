@@ -1,4 +1,5 @@
 const lojaModel = require('../models/lojaModel');
+const categorias = require('../models/categoriasProduto');
 const { compararPorAvaliacao } = require('../models/ordenacaoLojas');
 
 exports.exibir = async (req, res) => {
@@ -11,9 +12,13 @@ exports.exibir = async (req, res) => {
         : 'preco';
 
     const id = req.query.produto;
+    const categoria = typeof req.query.categoria === 'string'
+        && Object.hasOwn(categorias, req.query.categoria) ? req.query.categoria : '';
 
     const pagina = {
         busca,
+        categoria,
+        nomeCategoria: categorias[categoria],
         ordenar,
         catalogo: [],
         produto: null,
@@ -48,7 +53,7 @@ exports.exibir = async (req, res) => {
             );
         }
     } else {
-        pagina.catalogo = await lojaModel.buscarCatalogo(busca);
+        pagina.catalogo = await lojaModel.buscarCatalogo(busca, { categoria });
 
         if (pagina.catalogo.length === 1) {
             [pagina.produto] = pagina.catalogo;

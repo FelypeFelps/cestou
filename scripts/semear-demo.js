@@ -96,6 +96,7 @@ async function semearLoja(requisitar, loja) {
         if (jaCadastrado) continue;
         const resultado = await requisitar('/produtos/cadastrar', {
             ...produto,
+            categoria: 'alimentos',
             descricao: 'Produto fictício da demonstração Cestou.',
             preco: loja.precos[indice],
             estoque: String(loja.estoques[indice])

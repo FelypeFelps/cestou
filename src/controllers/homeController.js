@@ -1,7 +1,13 @@
-const produtoModel = require('../models/produtoModel');
+const lojaModel = require('../models/lojaModel');
+const categorias = require('../models/categoriasProduto');
 
-exports.index = (req, res) => {
-    const produto = produtoModel.obterComparacao();
+const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-    res.render('cliente/index', { produto });
+exports.index = async (req, res) => {
+    const sugestoes = await lojaModel.buscarCatalogo('', { sugestoes: true });
+    const produto = sugestoes[0] ?? null;
+    const ofertas = produto ? (await lojaModel.buscarOfertas(produto)).slice(0, 3) : [];
+    const menorPreco = ofertas.find(oferta => oferta.estoque !== 0)?.preco ?? null;
+
+    res.render('cliente/index', { categorias, sugestoes, produto, ofertas, menorPreco, moeda });
 };

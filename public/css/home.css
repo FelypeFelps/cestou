@@ -32,6 +32,16 @@
     line-height: 1.65;
 }
 
+.home-page .home-search {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 35rem;
+}
+
+.home-page .home-search input {
+    min-width: 0;
+}
+
 .home-page .home-product {
     padding: clamp(1rem, 3vw, 1.5rem);
     border-radius: 1rem;
@@ -73,13 +83,23 @@
     background-color: #fff1b8;
 }
 
-.home-page .home-prices .home-unavailable {
+.home-page .home-offer-note {
     color: #506078;
     font-size: 0.8125rem;
     font-weight: 400;
 }
 
-.home-page .home-comparison figcaption {
-    font-size: 0.875rem;
-    line-height: 1.5;
+.home-page .home-suggestion {
+    border: 1px solid #d4dfef;
+    border-radius: 0.75rem;
+    color: var(--home-ink);
+    background-color: #fff;
+    text-decoration: none;
+}
+
+.home-page .home-suggestion:hover,
+.home-page .home-suggestion:focus-visible {
+    border-color: var(--home-blue);
+    color: var(--home-blue);
+    text-decoration: underline;
 }
