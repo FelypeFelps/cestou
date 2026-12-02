@@ -3,7 +3,9 @@ const { expressaoProduto, parametroProduto, expressaoBuscaProduto } = require('.
 
 const colunasLoja = `
     c.id, c.loja_nome, c.loja_logo, c.loja_bairro, c.loja_endereco, c.loja_whatsapp,
-    c.loja_latitude, c.loja_longitude
+    c.loja_latitude, c.loja_longitude,
+    c.loja_horarios, c.loja_pagamentos,
+    c.loja_aceita_retirada, c.loja_aceita_entrega
 `;
 const ofertasPublicas = `
     FROM produtos p

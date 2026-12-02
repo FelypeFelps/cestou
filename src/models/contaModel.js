@@ -1,18 +1,43 @@
+
 const conexao = require('./conexao');
 
 const camposLoja = [
-    'loja_nome', 'loja_logo', 'loja_bairro', 'loja_endereco', 'loja_whatsapp',
-    'loja_latitude', 'loja_longitude'
+    'loja_nome',
+    'loja_logo',
+    'loja_bairro',
+    'loja_endereco',
+    'loja_whatsapp',
+    'loja_latitude',
+    'loja_longitude',
+    'loja_horarios',
+    'loja_pagamentos',
+    'loja_aceita_retirada',
+    'loja_aceita_entrega'
 ];
 
 async function cadastrar(dados, senhaHash) {
+    const valores = [
+        dados.tipo,
+        dados.nome,
+        dados.email,
+        senhaHash,
+        ...camposLoja.map(campo => dados[campo] ?? null)
+    ];
+
+    const marcadores = valores.map(() => '?').join(', ');
+
     const [resultado] = await conexao.execute(
-        'INSERT INTO contas (tipo, nome, email, senha_hash, ' + camposLoja.join(', ') +
-        ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [dados.tipo, dados.nome, dados.email, senhaHash, ...camposLoja.map(campo => dados[campo])]
+        'INSERT INTO contas (tipo, nome, email, senha_hash, ' +
+        camposLoja.join(', ') + ') VALUES (' + marcadores + ')',
+        valores
     );
 
-    return { id: resultado.insertId, tipo: dados.tipo, nome: dados.nome, email: dados.email };
+    return {
+        id: resultado.insertId,
+        tipo: dados.tipo,
+        nome: dados.nome,
+        email: dados.email
+    };
 }
 
 async function buscarPorEmail(email) {
@@ -26,7 +51,8 @@ async function buscarPorEmail(email) {
 
 async function buscarLoja(id) {
     const [contas] = await conexao.execute(
-        'SELECT ' + camposLoja.join(', ') + " FROM contas WHERE id = ? AND tipo = 'loja'",
+        'SELECT ' + camposLoja.join(', ') +
+        " FROM contas WHERE id = ? AND tipo = 'loja'",
         [id]
     );
 
@@ -35,12 +61,18 @@ async function buscarLoja(id) {
 
 async function atualizarLoja(id, dados) {
     const [resultado] = await conexao.execute(
-        'UPDATE contas SET ' + camposLoja.map(campo => campo + ' = ?').join(', ') +
+        'UPDATE contas SET ' +
+        camposLoja.map(campo => campo + ' = ?').join(', ') +
         " WHERE id = ? AND tipo = 'loja'",
-        [...camposLoja.map(campo => dados[campo]), id]
+        [...camposLoja.map(campo => dados[campo] ?? null), id]
     );
 
     return resultado.affectedRows;
 }
 
-module.exports = { cadastrar, buscarPorEmail, buscarLoja, atualizarLoja };
+module.exports = {
+    cadastrar,
+    buscarPorEmail,
+    buscarLoja,
+    atualizarLoja
+};

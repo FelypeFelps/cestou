@@ -133,3 +133,15 @@
         grid-column: 1 / -1;
     }
 }
+
+/* Organização das informações comerciais e avaliações */
+@media (min-width: 851px) {
+    .detalhes-loja-conteudo>.informacoes-loja {
+        grid-column: 1;
+    }
+
+    .detalhes-loja-conteudo>.produtos-loja {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+    }
+}
