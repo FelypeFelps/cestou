@@ -1,104 +1,90 @@
-<%- include('../components/header') %>
+<%- include('../components/header', { pageStyle: 'account' }) %>
 
-    <main class="container py-4">
-        <div class="row justify-content-center">
-            <div class="col-12 col-md-8 col-lg-6">
-                <h1 class="h3 mb-4">Minha conta</h1>
+<main class="container account-page">
+    <div class="account-panel">
+        <h1 class="account-title">Minha conta</h1>
 
-                <% if (loja) { %>
-                    <div class="d-flex align-items-center gap-3 mb-4">
-                        <%- include('../components/logoLoja', { loja, classe: 'conta-logo' }) %>
-                            <h2 class="h5 mb-0">
-                                <%= loja.loja_nome %>
-                            </h2>
-                    </div>
-                    <% } %>
-
-                        <dl class="row mb-3">
-                            <dt class="col-sm-4">Tipo de conta</dt>
-                            <dd class="col-sm-8">
-                                <%= conta.tipo==='loja' ? 'Loja' : 'Pessoa' %>
-                            </dd>
-                            <dt class="col-sm-4">Nome</dt>
-                            <dd class="col-sm-8">
-                                <%= conta.nome %>
-                            </dd>
-                            <dt class="col-sm-4">E-mail</dt>
-                            <dd class="col-sm-8 text-break">
-                                <%= conta.email %>
-                            </dd>
-                            <% if (loja?.loja_bairro) { %>
-                                <dt class="col-sm-4">Bairro</dt>
-                                <dd class="col-sm-8">
-                                    <%= loja.loja_bairro %>
-                                </dd>
-                                <% } %>
-                                    <% if (loja?.loja_endereco) { %>
-                                        <dt class="col-sm-4">Endereço</dt>
-                                        <dd class="col-sm-8">
-                                            <%= loja.loja_endereco %>
-                                        </dd>
-                                        <% } %>
-                                            <% if (loja?.loja_whatsapp) { %>
-                                                <dt class="col-sm-4">WhatsApp</dt>
-                                                <dd class="col-sm-8">+<%= loja.loja_whatsapp %>
-                                                </dd>
-                                                <% } %>
-                                                    <% if (loja?.loja_latitude !=null && loja.loja_longitude !=null) {
-                                                        %>
-                                                        <dt class="col-sm-4">Coordenadas</dt>
-                                                        <dd class="col-sm-8">
-                                                            <%= loja.loja_latitude %>, <%= loja.loja_longitude %>
-                                                        </dd>
-                                                        <% } %>
-
-                                                            <% if (loja) { %>
-                                                                <dt class="col-sm-4">Horário de funcionamento</dt>
-                                                                <dd class="col-sm-8 text-break"
-                                                                    style="white-space: pre-line;">
-                                                                    <%= loja.loja_horarios || 'Não informado' %>
-                                                                </dd>
-
-                                                                <dt class="col-sm-4">Formas de pagamento</dt>
-                                                                <dd class="col-sm-8 text-break"
-                                                                    style="white-space: pre-line;">
-                                                                    <%= loja.loja_pagamentos || 'Não informado' %>
-                                                                </dd>
-
-                                                                <dt class="col-sm-4">Retirada na loja</dt>
-                                                                <dd class="col-sm-8">
-                                                                    <%= String(loja.loja_aceita_retirada)==='1'
-                                                                        ? 'Disponível' :
-                                                                        String(loja.loja_aceita_retirada)==='0'
-                                                                        ? 'Indisponível' : 'Não informado' %>
-                                                                </dd>
-
-                                                                <dt class="col-sm-4">Entrega</dt>
-                                                                <dd class="col-sm-8">
-                                                                    <%= String(loja.loja_aceita_entrega)==='1'
-                                                                        ? 'Disponível' :
-                                                                        String(loja.loja_aceita_entrega)==='0'
-                                                                        ? 'Indisponível' : 'Não informado' %>
-                                                                </dd>
-                                                                <% } %>
-
-                        </dl>
-
-                        <div class="d-flex flex-wrap gap-2">
-                            <% if (loja) { %>
-                                <a href="/produtos" class="btn btn-warning">Gerenciar produtos</a>
-                                <a href="/conta/editar" class="btn btn-outline-secondary">Editar dados da loja</a>
-                                <a href="/detalhes-loja/<%= conta.id %>" class="btn btn-outline-secondary">Ver minha
-                                    loja</a>
-                                <% } else { %>
-                                    <a href="/comparacao" class="btn btn-warning">Comparar preços</a>
-                                    <% } %>
-                                        <form action="/conta/sair" method="POST">
-                                            <button type="submit" class="btn btn-outline-secondary">Sair</button>
-                                        </form>
-                        </div>
+        <% if (loja) { %>
+            <div class="account-store">
+                <%- include('../components/logoLoja', { loja, classe: 'conta-logo' }) %>
+                <h2 class="h5 mb-0"><%= loja.loja_nome %></h2>
             </div>
-        </div>
-    </main>
+        <% } %>
 
-    <%- include('../components/footer') %>
+        <dl class="account-facts">
+            <div>
+                <dt>Tipo de conta</dt>
+                <dd><%= conta.tipo === 'loja' ? 'Loja' : 'Pessoa' %></dd>
+            </div>
+            <div>
+                <dt>Nome</dt>
+                <dd><%= conta.nome %></dd>
+            </div>
+            <div>
+                <dt>E-mail</dt>
+                <dd><%= conta.email %></dd>
+            </div>
+
+            <% if (loja?.loja_bairro) { %>
+                <div>
+                    <dt>Bairro</dt>
+                    <dd><%= loja.loja_bairro %></dd>
+                </div>
+            <% } %>
+            <% if (loja?.loja_endereco) { %>
+                <div>
+                    <dt>Endereço</dt>
+                    <dd><%= loja.loja_endereco %></dd>
+                </div>
+            <% } %>
+            <% if (loja?.loja_whatsapp) { %>
+                <div>
+                    <dt>WhatsApp</dt>
+                    <dd>+<%= loja.loja_whatsapp %></dd>
+                </div>
+            <% } %>
+            <% if (loja?.loja_latitude != null && loja.loja_longitude != null) { %>
+                <div>
+                    <dt>Coordenadas</dt>
+                    <dd><%= loja.loja_latitude %>, <%= loja.loja_longitude %></dd>
+                </div>
+            <% } %>
+
+            <% if (loja) { %>
+                <div>
+                    <dt>Horário de funcionamento</dt>
+                    <dd class="account-multiline"><%= loja.loja_horarios || 'Não informado' %></dd>
+                </div>
+                <div>
+                    <dt>Formas de pagamento</dt>
+                    <dd class="account-multiline"><%= loja.loja_pagamentos || 'Não informado' %></dd>
+                </div>
+                <div>
+                    <dt>Retirada na loja</dt>
+                    <dd><%= String(loja.loja_aceita_retirada) === '1' ? 'Disponível' :
+                        String(loja.loja_aceita_retirada) === '0' ? 'Indisponível' : 'Não informado' %></dd>
+                </div>
+                <div>
+                    <dt>Entrega</dt>
+                    <dd><%= String(loja.loja_aceita_entrega) === '1' ? 'Disponível' :
+                        String(loja.loja_aceita_entrega) === '0' ? 'Indisponível' : 'Não informado' %></dd>
+                </div>
+            <% } %>
+        </dl>
+
+        <div class="account-actions">
+            <% if (loja) { %>
+                <a href="/produtos" class="btn btn-warning">Gerenciar produtos</a>
+                <a href="/conta/editar" class="btn btn-outline-secondary">Editar dados da loja</a>
+                <a href="/detalhes-loja/<%= conta.id %>" class="btn btn-outline-secondary">Ver minha loja</a>
+            <% } else { %>
+                <a href="/comparacao" class="btn btn-warning">Comparar preços</a>
+            <% } %>
+            <form action="/conta/sair" method="POST">
+                <button type="submit" class="btn btn-outline-secondary">Sair</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<%- include('../components/footer') %>

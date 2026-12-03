@@ -1,34 +1,36 @@
-<%- include('../components/header') %>
+<%- include('../components/header', { pageStyle: 'account' }) %>
 
-<main class="container py-4">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <h1 class="h3 mb-0">Minha lista</h1>
+<main class="container account-page">
+    <div class="account-heading">
+        <h1 class="account-title">Minha lista</h1>
         <a class="btn btn-warning" href="/comparacao">Buscar produtos</a>
     </div>
     <% if (aviso) { %>
         <p class="alert alert-warning" role="alert"><%= aviso %></p>
     <% } %>
-    <% if (itens.length === 0) { %>
-        <p class="alert alert-info">Sua lista está vazia. Adicione produtos pela comparação de preços.</p>
+    <% if (!itens.length) { %>
+        <div class="account-empty">
+            <p class="mb-0">Sua lista está vazia.</p>
+        </div>
     <% } else { %>
-        <ul class="list-group mb-4">
+        <ul class="account-items mb-5">
             <% for (const item of itens) { %>
-                <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <div class="text-break">
+                <li class="account-item account-item--shopping">
+                    <div class="account-item-name">
                         <strong><%= item.nome %></strong>
-                        <div class="text-secondary"><%= item.marca %> · <%= item.embalagem %></div>
+                        <span class="account-meta"><%= item.marca %> · <%= item.embalagem %></span>
                     </div>
-                    <div class="d-flex flex-wrap align-items-end gap-2">
-                        <form method="POST" action="/minha-lista/itens/<%= item.id %>" class="d-flex align-items-end gap-2">
+                    <div class="account-list-actions">
+                        <form method="POST" action="/minha-lista/itens/<%= item.id %>" class="account-quantity">
                             <div>
                                 <label for="quantidade-<%= item.id %>" class="form-label small mb-1">Quantidade</label>
                                 <input class="form-control form-control-sm" id="quantidade-<%= item.id %>"
                                     name="quantidade" type="number" min="1" max="999" value="<%= item.quantidade %>" required>
                             </div>
-                            <button class="btn btn-outline-primary btn-sm">Salvar</button>
+                            <button class="btn btn-outline-primary btn-sm" type="submit">Salvar</button>
                         </form>
                         <form method="POST" action="/minha-lista/itens/<%= item.id %>/remover">
-                            <button class="btn btn-outline-danger btn-sm">Remover</button>
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Remover</button>
                         </form>
                     </div>
                 </li>
@@ -36,34 +38,31 @@
         </ul>
         <section aria-labelledby="totaisLojas">
             <h2 class="h4 mb-3" id="totaisLojas">Total por loja</h2>
-            <% if (lojas.length === 0) { %>
-                <p class="alert alert-info">Ainda não há ofertas para os itens da sua lista.</p>
-            <% } %>
-            <div class="row g-3">
-                <% for (const loja of lojas) { %>
-                    <div class="col-12 col-md-6 col-xl-4">
-                        <article class="card h-100">
-                            <div class="card-body text-break">
-                                <h3 class="h5"><%= loja.nome %></h3>
-                                <p class="mb-2">
-                                    <%= loja.faltam.length ? 'Subtotal dos itens encontrados' : 'Total da cesta' %>
-                                    <strong class="d-block fs-5"><%= formatarMoeda(loja.centavos / 100) %></strong>
-                                </p>
-                                <% if (loja.faltam.length) { %>
-                                    <p class="small mb-2">Itens que faltam nesta loja</p>
-                                    <ul class="small mb-0">
-                                        <% for (const item of loja.faltam) { %>
-                                            <li><%= item.nome %> · <%= item.marca %> · <%= item.embalagem %></li>
-                                        <% } %>
-                                    </ul>
-                                <% } else { %>
-                                    <a class="btn btn-warning" href="/minha-lista/confirmar/<%= loja.id %>">Revisar pedido</a>
-                                <% } %>
+            <% if (!lojas.length) { %>
+                <p class="account-empty">Ainda não há ofertas para os itens da sua lista.</p>
+            <% } else { %>
+                <div class="account-totals">
+                    <% for (const loja of lojas) { %>
+                        <article class="account-option">
+                            <h3 class="h5 mb-3"><%= loja.nome %></h3>
+                            <div class="account-meta">
+                                <%= loja.faltam.length ? 'Subtotal dos itens encontrados' : 'Total da cesta' %>
                             </div>
+                            <strong class="account-amount"><%= formatarMoeda(loja.centavos / 100) %></strong>
+                            <% if (loja.faltam.length) { %>
+                                <p class="small mb-1">Itens que faltam nesta loja</p>
+                                <ul class="small mb-0 ps-3">
+                                    <% for (const item of loja.faltam) { %>
+                                        <li><%= item.nome %> · <%= item.marca %> · <%= item.embalagem %></li>
+                                    <% } %>
+                                </ul>
+                            <% } else { %>
+                                <a class="btn btn-warning" href="/minha-lista/confirmar/<%= loja.id %>">Revisar pedido</a>
+                            <% } %>
                         </article>
-                    </div>
-                <% } %>
-            </div>
+                    <% } %>
+                </div>
+            <% } %>
         </section>
     <% } %>
 </main>

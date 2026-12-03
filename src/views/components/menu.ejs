@@ -1,53 +1,39 @@
 <%
     const ativo = typeof paginaAtual !== 'undefined' ? paginaAtual : '';
     const usuarioAtual = typeof conta !== 'undefined' ? conta : null;
+    const loja = usuarioAtual?.tipo === 'loja';
+    const links = [
+        { pagina: 'comparar', url: '/comparacao', texto: 'Comparar preços' },
+        { pagina: 'onde-tem', url: '/onde-tem', texto: 'Onde tem?' },
+        { pagina: 'produtos', url: '/produtos', texto: loja ? 'Meus produtos' : 'Produtos' }
+    ];
+    if (!loja) links.push({ pagina: 'lista', url: '/minha-lista', texto: 'Minha lista' });
+    links.push({ pagina: 'pedidos', url: '/pedidos', texto: loja ? 'Pedidos da loja' : 'Meus pedidos' });
 %>
-<nav class="navbar navbar-expand-lg bg-white border-bottom">
+<nav class="navbar navbar-expand-xl site-nav" aria-label="Menu principal">
     <div class="container">
-
-        <!-- Logo -->
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
-            <span class="d-inline-flex align-items-center justify-content-center bg-warning rounded p-1">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 10l3-6M19 10l-3-6"/>
-                    <path d="M3 10h18l-2 10H5z"/>
-                    <path d="M9 14v3M12 14v3M15 14v3"/>
-                </svg>
+        <a class="navbar-brand site-brand" href="/">
+            <span class="site-brand-mark" aria-hidden="true">
+                <img src="/img/cestou.png" width="172" height="160" alt="">
             </span>
-            Cestou
+            <span>Cestou</span>
         </a>
 
-        <!-- Botão do menu no celular -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menu">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Menu principal">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="menuPrincipal">
-
-            <!-- Links principais -->
-            <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
-                <li class="nav-item">
-                    <a class="nav-link px-3 rounded <%= ativo === 'comparar' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/comparacao">Comparar preços</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link px-3 rounded <%= ativo === 'onde-tem' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/onde-tem">Onde tem?</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link px-3 rounded <%= ativo === 'produtos' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/produtos"><%= usuarioAtual?.tipo === 'loja' ? 'Meus produtos' : 'Produtos' %></a>
-                </li>
-                <% if (usuarioAtual?.tipo !== 'loja') { %>
+            <ul class="navbar-nav me-auto site-links">
+                <% for (const link of links) { %>
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded <%= ativo === 'lista' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/minha-lista">Minha lista</a>
+                        <a class="nav-link" href="<%= link.url %>" <% if (ativo === link.pagina) { %>aria-current="page"<% } %>><%= link.texto %></a>
                     </li>
                 <% } %>
-                <li class="nav-item">
-                    <a class="nav-link px-3 rounded <%= ativo === 'pedidos' ? 'active bg-primary-subtle fw-semibold' : '' %>" href="/pedidos"><%= usuarioAtual?.tipo === 'loja' ? 'Pedidos da loja' : 'Meus pedidos' %></a>
-                </li>
             </ul>
 
-            <!-- Lado direito: bairro e conta -->
-            <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
-                <a class="nav-link d-flex align-items-center gap-1 small" href="/onde-tem#bairroLoja">
+            <div class="site-nav-actions">
+                <a class="nav-link site-neighborhood" href="/onde-tem#bairroLoja">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/>
                         <circle cx="12" cy="9" r="2.5"/>
@@ -55,11 +41,7 @@
                     Meu bairro
                 </a>
 
-                <% if (usuarioAtual) { %>
-                    <a class="btn btn-outline-secondary btn-sm px-3" href="/conta">Minha conta</a>
-                <% } else { %>
-                    <a class="btn btn-outline-secondary btn-sm px-3" href="/conta/entrar">Entrar</a>
-                <% } %>
+                <a class="btn btn-outline-primary btn-sm site-account" href="<%= usuarioAtual ? '/conta' : '/conta/entrar' %>"><%= usuarioAtual ? 'Minha conta' : 'Entrar' %></a>
             </div>
 
         </div>

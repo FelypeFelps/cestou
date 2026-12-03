@@ -1,0 +1,201 @@
+.produtos-page {
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+
+.produtos-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.produtos-heading h1,
+.produtos-form-page h1 {
+    margin: 0;
+    color: var(--cestou-ink, #142b4d);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 750;
+    letter-spacing: -.035em;
+}
+
+.produtos-heading .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.produtos-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.produtos-search {
+    flex: 1 1 18rem;
+    max-width: 28rem;
+}
+
+.produtos-search-field {
+    position: relative;
+}
+
+.produtos-search-field svg {
+    position: absolute;
+    top: 50%;
+    left: .875rem;
+    color: var(--cestou-muted, #506078);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.produtos-search-field input {
+    padding-inline-start: 2.75rem;
+}
+
+.produtos-counter {
+    margin: 0 0 .15rem;
+    color: var(--cestou-muted, #506078);
+    font-size: .9rem;
+}
+
+.produtos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(1rem, 2vw, 1.4rem);
+    margin: 0;
+}
+
+.produtos-grid > li {
+    min-width: 0;
+}
+
+.produto-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: clamp(1.125rem, 2vw, 1.5rem);
+    overflow-wrap: anywhere;
+    border: 1px solid var(--cestou-line, #d9e1ea);
+    border-radius: 1rem;
+    background: var(--cestou-surface, #fff);
+}
+
+.produto-card-heading {
+    margin-bottom: .875rem;
+}
+
+.produto-card-heading h2 {
+    margin: 0 0 .25rem;
+    color: var(--cestou-ink, #142b4d);
+    font-size: 1.25rem;
+    font-weight: 730;
+    letter-spacing: -.02em;
+}
+
+.produto-card-heading p,
+.produto-loja,
+.produto-dado-secundario {
+    margin: 0;
+    color: var(--cestou-muted, #506078);
+    font-size: .9rem;
+}
+
+.produto-codigo {
+    display: block;
+    margin-bottom: .375rem;
+    color: var(--cestou-muted, #506078);
+    font-size: .8rem;
+}
+
+.produto-loja {
+    margin-bottom: .875rem;
+}
+
+.produto-loja a {
+    color: var(--cestou-blue, #0b3d91);
+    font-weight: 600;
+    text-underline-offset: .17em;
+}
+
+.produto-oferta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .375rem .875rem;
+    margin-top: auto;
+    padding-top: .875rem;
+    border-top: 1px solid var(--cestou-line, #d9e1ea);
+}
+
+.produto-preco {
+    color: var(--cestou-blue, #0b3d91);
+    font-size: clamp(1.375rem, 3vw, 1.75rem);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+    line-height: 1.15;
+}
+
+.produto-estoque {
+    color: var(--cestou-muted, #506078);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.produto-estoque--disponivel {
+    color: #245e44;
+}
+
+.produto-estoque--esgotado {
+    color: #9b3939;
+}
+
+.produto-acoes,
+.produtos-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1rem;
+}
+
+.produto-acoes .btn {
+    display: inline-flex;
+    min-height: 2.625rem;
+    align-items: center;
+    justify-content: center;
+    padding-inline: .8rem;
+}
+
+.produtos-empty {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--cestou-line, #d9e1ea);
+    border-radius: .75rem;
+    background: var(--cestou-surface, #fff);
+    color: var(--cestou-ink, #142b4d);
+}
+
+.produtos-form-page {
+    max-width: 52rem;
+}
+
+.produtos-form-page h1 {
+    margin-bottom: 1.25rem;
+}
+
+.produtos-form {
+    padding: clamp(1.125rem, 4vw, 2rem);
+    border: 1px solid var(--cestou-line, #d9e1ea);
+    border-radius: 1rem;
+    background: var(--cestou-surface, #fff);
+}
+
+.produtos-form-actions {
+    margin-top: 1.5rem;
+}

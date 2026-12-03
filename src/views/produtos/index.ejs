@@ -1,125 +1,143 @@
 <%- include('../components/header') %>
 
-<main class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <h1 class="h3 mb-0"><%= gerenciaLoja ? 'Meus produtos' : 'Produtos cadastrados' %></h1>
+<main class="container produtos-page">
+    <div class="produtos-heading">
+        <h1><%= gerenciaLoja ? 'Meus produtos' : 'Produtos' %></h1>
         <% if (gerenciaLoja) { %>
-            <a href="/produtos/cadastrar" class="btn btn-warning">Cadastrar produto</a>
+            <a href="/produtos/cadastrar" class="btn btn-warning">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Cadastrar produto
+            </a>
         <% } %>
     </div>
 
-    <p id="contadorProdutos" class="text-secondary" aria-live="polite">
-        <%= produtos.length %> produto(s) cadastrado(s).
-    </p>
-
     <% if (produtos.length === 0) { %>
-        <p class="alert alert-info">Nenhum produto cadastrado.</p>
+        <p class="produtos-empty">Nenhum produto cadastrado.</p>
     <% } else { %>
-        <div class="mb-3">
-            <label for="pesquisaProdutos" class="form-label">
-                Pesquisar produtos
-            </label>
-            <input type="search" id="pesquisaProdutos" class="form-control"
-                placeholder="Nome, marca ou embalagem">
+        <div class="produtos-toolbar">
+            <div class="produtos-search">
+                <label for="pesquisaProdutos" class="form-label">Pesquisar produtos</label>
+                <div class="produtos-search-field">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"/>
+                        <path d="m16 16 4 4"/>
+                    </svg>
+                    <input type="search" id="pesquisaProdutos" class="form-control"
+                        placeholder="Nome, marca ou embalagem">
+                </div>
+            </div>
+            <p id="contadorProdutos" class="produtos-counter" aria-live="polite">
+                <%= produtos.length %> <%= produtos.length === 1 ? 'produto' : 'produtos' %>
+            </p>
         </div>
 
-        <div class="table-responsive">
-            <table id="tabelaProdutos" class="table table-striped table-bordered align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">Nome</th>
-                        <th scope="col">Marca</th>
-                        <th scope="col">Embalagem</th>
-                        <% if (!gerenciaLoja) { %>
-                            <th scope="col">Loja</th>
-                        <% } %>
-                        <th scope="col">Preço</th>
-                        <th scope="col"><%= gerenciaLoja ? 'Estoque' : 'Disponibilidade' %></th>
-                        <th scope="col">Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <% produtos.forEach(produto => { %>
-                        <tr>
-                            <td><%= produto.id %></td>
-                            <td><%= produto.nome %></td>
-                            <td><%= produto.marca %></td>
-                            <td><%= produto.embalagem %></td>
-                            <% if (!gerenciaLoja) { %>
-                                <td>
-                                    <% if (produto.loja_id) { %>
-                                        <a href="/detalhes-loja/<%= produto.loja_id %>"><%= produto.loja_nome %></a>
-                                    <% } else { %>
-                                        <span class="text-body-secondary">Sem loja</span>
-                                    <% } %>
-                                </td>
+        <ul id="listaProdutos" class="produtos-grid list-unstyled">
+            <% for (const produto of produtos) { %>
+                <%
+                    const temOferta = produto.loja_id && produto.preco !== null;
+                    const semEstoque = produto.estoque === 0;
+                    const estoqueConhecido = produto.estoque !== null;
+                %>
+                <li data-pesquisa="<%= [produto.nome, produto.marca, produto.embalagem].join(' ') %>">
+                    <article class="produto-card" aria-labelledby="produto-<%= produto.id %>">
+                        <header class="produto-card-heading">
+                            <% if (gerenciaLoja) { %>
+                                <span class="produto-codigo">Cód. <%= produto.id %></span>
                             <% } %>
-                            <td class="text-nowrap">
-                                <%= produto.preco === null ? 'Sem oferta' : moeda.format(produto.preco) %>
-                            </td>
-                            <td class="text-nowrap">
-                                <% if (produto.estoque === null) { %>
-                                    <span class="text-body-secondary">Não informado</span>
-                                <% } else if (produto.estoque === 0) { %>
-                                    <span class="text-danger">Sem estoque</span>
-                                <% } else { %>
-                                    <%= gerenciaLoja ? produto.estoque + (produto.estoque === 1 ? ' unidade' : ' unidades') : 'Em estoque' %>
-                                <% } %>
-                            </td>
-                            <td>
-                                <div class="d-flex flex-wrap gap-1">
-                                    <% if (gerenciaLoja) { %>
-                                        <a href="/produtos/editar/<%= produto.id %>" class="btn btn-primary btn-sm">Editar</a>
-                                        <form action="/produtos/excluir/<%= produto.id %>" method="POST"
-                                            onsubmit="return confirm('Deseja excluir este produto?');">
-                                            <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
-                                        </form>
-                                    <% } %>
-                                    <% if (produto.loja_id && produto.preco !== null) { %>
-                                        <a href="/comparacao?produto=<%= produto.id %>" class="btn btn-outline-primary btn-sm">Comparar</a>
-                                    <% } else { %>
-                                        <span class="text-body-secondary">—</span>
-                                    <% } %>
-                                </div>
-                            </td>
-                        </tr>
-                    <% }); %>
-                </tbody>
-            </table>
-        </div>
+                            <h2 id="produto-<%= produto.id %>"><%= produto.nome %></h2>
+                            <p><%= produto.marca %> · <%= produto.embalagem %></p>
+                        </header>
 
-        <p id="semResultados" class="alert alert-info" hidden>
-            Nenhum produto encontrado.
-        </p>
+                        <% if (!gerenciaLoja) { %>
+                            <p class="produto-loja">
+                                <% if (produto.loja_id) { %>
+                                    <a href="/detalhes-loja/<%= produto.loja_id %>"><%= produto.loja_nome %></a>
+                                <% } else { %>
+                                    <span>Sem loja</span>
+                                <% } %>
+                            </p>
+                        <% } %>
+
+                        <div class="produto-oferta">
+                            <% if (produto.preco === null) { %>
+                                <span class="produto-dado-secundario">Sem oferta</span>
+                            <% } else { %>
+                                <strong class="produto-preco"><%= moeda.format(produto.preco) %></strong>
+                            <% } %>
+                            <% if (!estoqueConhecido) { %>
+                                <span class="produto-estoque">Estoque não informado</span>
+                            <% } else if (semEstoque) { %>
+                                <span class="produto-estoque produto-estoque--esgotado">Sem estoque</span>
+                            <% } else { %>
+                                <span class="produto-estoque produto-estoque--disponivel"><%= gerenciaLoja
+                                    ? produto.estoque + (produto.estoque === 1 ? ' unidade' : ' unidades')
+                                    : 'Em estoque' %></span>
+                            <% } %>
+                        </div>
+
+                        <% if (gerenciaLoja || temOferta) { %>
+                            <div class="produto-acoes">
+                                <% if (gerenciaLoja) { %>
+                                    <a href="/produtos/editar/<%= produto.id %>" class="btn btn-primary btn-sm"
+                                        aria-label="Editar <%= produto.nome %>">Editar</a>
+                                <% } %>
+                                <% if (temOferta) { %>
+                                    <a href="/comparacao?produto=<%= produto.id %>" class="btn btn-outline-primary btn-sm"
+                                        aria-label="Comparar <%= produto.nome %>">Comparar</a>
+                                <% } %>
+                                <% if (gerenciaLoja) { %>
+                                    <form action="/produtos/excluir/<%= produto.id %>" method="POST"
+                                        onsubmit="return confirm('Deseja excluir este produto?');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                            aria-label="Excluir <%= produto.nome %>">Excluir</button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        <% } %>
+                    </article>
+                </li>
+            <% } %>
+        </ul>
+
+        <p id="semResultados" class="produtos-empty" hidden>Nenhum produto encontrado.</p>
 
         <script>
             const pesquisa = document.getElementById('pesquisaProdutos');
-            const linhas = document.querySelectorAll('#tabelaProdutos tbody tr');
+            const itens = [...document.querySelectorAll('#listaProdutos > li[data-pesquisa]')];
             const contador = document.getElementById('contadorProdutos');
             const aviso = document.getElementById('semResultados');
 
             function normalizar(texto) {
-                return texto.toLowerCase().normalize('NFD')
-                    .replace(/[\u0300-\u036f]/g, '');
+                return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             }
 
-            pesquisa.addEventListener('input', () => {
+            const produtosParaPesquisa = itens.map(item => ({
+                item,
+                texto: normalizar(item.dataset.pesquisa)
+            }));
+
+            function filtrarProdutos() {
                 const termo = normalizar(pesquisa.value.trim());
                 let total = 0;
 
-                linhas.forEach(linha => {
-                    const texto = [1, 2, 3].map(i =>
-                        linha.cells[i].textContent).join(' ');
-                    const corresponde = normalizar(texto).includes(termo);
-                    linha.hidden = !corresponde;
+                for (const { item, texto } of produtosParaPesquisa) {
+                    const corresponde = texto.includes(termo);
+                    item.hidden = !corresponde;
                     if (corresponde) total++;
-                });
+                }
 
-                contador.textContent = total + ' de ' + linhas.length
-                    + ' produto(s) cadastrado(s).';
+                const descricao = itens.length === 1 ? 'produto' : 'produtos';
+                contador.textContent = termo
+                    ? total + ' de ' + itens.length + ' ' + descricao
+                    : itens.length + ' ' + descricao;
                 aviso.hidden = total !== 0;
-            });
+            }
+
+            pesquisa.addEventListener('input', filtrarProdutos);
         </script>
     <% } %>
 </main>

@@ -1,154 +1,106 @@
-<%- include('../components/header') %>
+<%- include('../components/header', { pageStyle: 'account' }) %>
 
-    <main class="container py-4">
-        <a class="btn btn-outline-secondary btn-sm mb-3" href="/pedidos">Voltar aos pedidos</a>
-        <h1 class="h3 mb-3">Pedido nº <%= pedido.id %>
-        </h1>
-        <p class="mb-1">Status <strong>
-                <%= rotulos[pedido.status] %>
-            </strong></p>
-        <p class="small text-secondary">Atualizado em <%= pedido.atualizado_em.toLocaleString('pt-BR') %>
-        </p>
+<main class="container account-page">
+    <a class="account-back" href="/pedidos">Voltar aos pedidos</a>
+    <div class="account-heading">
+        <div>
+            <h1 class="account-title mb-2">Pedido nº <%= pedido.id %></h1>
+            <p class="account-meta mb-0">Atualizado em <%= pedido.atualizado_em.toLocaleString('pt-BR') %></p>
+        </div>
+        <span class="account-status"><%= rotulos[pedido.status] %></span>
+    </div>
 
-        <dl class="row text-break">
-            <dt class="col-sm-3">Loja</dt>
-            <dd class="col-sm-9">
-                <%= pedido.loja_nome %>
-            </dd>
-
-            <% if (conta.tipo==='loja' ) { %>
-                <dt class="col-sm-3">Cliente</dt>
-                <dd class="col-sm-9">
-                    <%= pedido.cliente_nome %>
-                </dd>
+    <div class="account-checkout">
+        <section aria-labelledby="produtosPedido">
+            <h2 class="h5 mb-3" id="produtosPedido">Produtos do pedido</h2>
+            <ul class="account-items">
+                <% for (const item of itens) { %>
+                    <li class="account-item">
+                        <div class="account-item-name">
+                            <strong><%= item.quantidade %> × <%= item.nome %></strong>
+                            <span class="account-meta"><%= item.marca %> · <%= item.embalagem %></span>
+                        </div>
+                        <span class="account-price-unit"><strong class="text-nowrap"><%= formatarMoeda(item.preco_unitario) %></strong>
+                            <small class="account-meta">por unidade</small></span>
+                    </li>
                 <% } %>
+            </ul>
+            <div class="account-total">
+                <span>Total dos produtos</span>
+                <strong><%= formatarMoeda(pedido.total) %></strong>
+            </div>
+        </section>
 
-                    <dt class="col-sm-3">Recebimento</dt>
-                    <dd class="col-sm-9">
-                        <% if (pedido.recebimento==='entrega' ) { %>
+        <section class="account-option" aria-labelledby="dadosPedido">
+            <h2 class="h5 mb-3" id="dadosPedido">Dados do pedido</h2>
+            <dl class="account-facts account-facts--stacked">
+                <div>
+                    <dt>Loja</dt>
+                    <dd><%= pedido.loja_nome %></dd>
+                </div>
+                <% if (conta.tipo === 'loja') { %>
+                    <div>
+                        <dt>Cliente</dt>
+                        <dd><%= pedido.cliente_nome %></dd>
+                    </div>
+                <% } %>
+                <div>
+                    <dt>Recebimento</dt>
+                    <dd>
+                        <% if (pedido.recebimento === 'entrega') { %>
                             Entrega em <%= pedido.endereco_entrega %>
-                                <% } else { %>
-                                    Retirada na loja<%= pedido.loja_endereco ? ' · ' + pedido.loja_endereco : '' %>
-                                        <% } %>
+                        <% } else { %>
+                            Retirada na loja<%= pedido.loja_endereco ? ' · ' + pedido.loja_endereco : '' %>
+                        <% } %>
                     </dd>
-        </dl>
-
-        <ul class="list-group mb-3">
-            <% for (const item of itens) { %>
-                <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
-                    <span class="text-break">
-                        <%= item.quantidade %> × <%= item.nome %> · <%= item.marca %> · <%= item.embalagem %>
-                    </span>
-                    <span>
-                        <%= formatarMoeda(item.preco_unitario) %> por unidade
-                    </span>
-                </li>
-                <% } %>
-        </ul>
-
-        <p class="fs-5">Total dos produtos <strong>
-                <%= formatarMoeda(pedido.total) %>
-            </strong></p>
-
-        <% if (proximos.length) { %>
-            <form method="POST" action="/pedidos/<%= pedido.id %>/status" class="d-flex flex-wrap gap-2">
-                <input type="hidden" name="anterior" value="<%= pedido.status %>">
-
-                <% for (const status of proximos) { %>
-                    <button class="btn <%= status === 'cancelado' ? 'btn-outline-danger' : 'btn-warning' %>"
-                        name="status" value="<%= status %>">
-                        <%= status==='cancelado' ? 'Cancelar pedido' : 'Marcar como ' + rotulos[status].toLowerCase() %>
-                    </button>
+                </div>
+            </dl>
+            <% if (proximos.length) { %>
+                <form method="POST" action="/pedidos/<%= pedido.id %>/status" class="account-actions">
+                    <input type="hidden" name="anterior" value="<%= pedido.status %>">
+                    <% for (const status of proximos) { %>
+                        <button type="submit" class="btn <%= status === 'cancelado' ? 'btn-outline-danger' : 'btn-warning' %>"
+                            name="status" value="<%= status %>">
+                            <%= status === 'cancelado' ? 'Cancelar pedido' : 'Marcar como ' + rotulos[status].toLowerCase() %>
+                        </button>
                     <% } %>
-            </form>
+                </form>
             <% } %>
+        </section>
+    </div>
 
-                <% if (pedido.status==='concluido' ) { %>
+    <% if (pedido.status === 'concluido' && avaliacao) { %>
+        <section class="account-option account-review" aria-labelledby="avaliacaoPedido">
+            <h2 class="h5 mb-3" id="avaliacaoPedido">Avaliação da compra</h2>
+            <p class="fw-semibold <%= avaliacao.comentario ? 'mb-2' : 'mb-0' %>"><%= avaliacao.nota %> de 5 estrelas</p>
+            <% if (avaliacao.comentario) { %>
+                <p class="account-multiline mb-0"><%= avaliacao.comentario %></p>
+            <% } %>
+        </section>
+    <% } else if (pedido.status === 'concluido' && conta.tipo === 'pessoa') { %>
+        <section class="account-option account-review" aria-labelledby="avaliacaoPedido">
+            <h2 class="h5 mb-3" id="avaliacaoPedido">Avalie sua compra</h2>
+            <form method="POST" action="/avaliacoes/<%= pedido.id %>">
+                <fieldset class="mb-3">
+                    <legend class="fs-6 fw-semibold">Nota de 1 a 5</legend>
+                    <div class="account-rating">
+                        <% for (let nota = 1; nota <= 5; nota++) { %>
+                            <input type="radio" class="btn-check" name="nota" id="nota-<%= nota %>"
+                                value="<%= nota %>" autocomplete="off" required>
+                            <label class="btn btn-outline-primary" for="nota-<%= nota %>"><%= nota %></label>
+                        <% } %>
+                    </div>
+                </fieldset>
+                <div class="mb-3">
+                    <label for="comentario" class="form-label">Comentário (opcional)</label>
+                    <textarea class="form-control" id="comentario" name="comentario" rows="4" maxlength="500"
+                        aria-describedby="comentarioAjuda"></textarea>
+                    <div id="comentarioAjuda" class="form-text">Máximo de 500 caracteres.</div>
+                </div>
+                <button type="submit" class="btn btn-warning">Enviar avaliação</button>
+            </form>
+        </section>
+    <% } %>
+</main>
 
-                    <% if (avaliacao) { %>
-                        <section class="card mt-4">
-                            <div class="card-body">
-                                <h2 class="h5">Avaliação da compra</h2>
-
-                                <p class="fs-3 text-warning mb-1" aria-label="Nota <%= avaliacao.nota %> de 5">
-                                    <%= '★' .repeat(Number(avaliacao.nota)) %>
-                                        <%= '☆' .repeat(5 - Number(avaliacao.nota)) %>
-                                </p>
-
-                                <p class="fw-bold">
-                                    <%= avaliacao.nota %> de 5 estrelas
-                                </p>
-
-                                <% if (avaliacao.comentario) { %>
-                                    <p class="text-break">
-                                        <%= avaliacao.comentario %>
-                                    </p>
-                                    <% } %>
-
-                                        <p class="small text-secondary mb-0">
-                                            Avaliação registrada.
-                                        </p>
-                            </div>
-                        </section>
-
-                        <% } else if (conta.tipo==='pessoa' ) { %>
-
-                            <section class="card mt-4">
-                                <div class="card-body">
-                                    <h2 class="h5">Avalie sua compra</h2>
-
-                                    <p class="text-secondary">
-                                        Como foi sua experiência com esta loja?
-                                    </p>
-
-                                    <form method="POST" action="/avaliacoes/<%= pedido.id %>">
-
-                                        <fieldset class="mb-3">
-                                            <legend class="fs-6 fw-bold">
-                                                Selecione sua nota
-                                            </legend>
-
-                                            <div class="d-flex flex-wrap gap-2">
-                                                <% for (let nota=1; nota <=5; nota++) { %>
-
-                                                    <input type="radio" class="btn-check" name="nota"
-                                                        id="nota-<%= nota %>" value="<%= nota %>" autocomplete="off"
-                                                        required>
-
-                                                    <label class="btn btn-outline-warning text-dark"
-                                                        for="nota-<%= nota %>">
-                                                        <%= nota %> ★
-                                                    </label>
-
-                                                    <% } %>
-                                            </div>
-                                        </fieldset>
-
-                                        <div class="mb-3">
-                                            <label for="comentario" class="form-label">
-                                                Comentário (opcional)
-                                            </label>
-
-                                            <textarea class="form-control" id="comentario" name="comentario" rows="4"
-                                                maxlength="500"
-                                                placeholder="Conte como foi sua experiência com a loja."></textarea>
-
-                                            <div class="form-text">
-                                                Máximo de 500 caracteres.
-                                            </div>
-                                        </div>
-
-                                        <button type="submit" class="btn btn-warning">
-                                            Enviar avaliação
-                                        </button>
-
-                                    </form>
-                                </div>
-                            </section>
-
-                            <% } %>
-
-                                <% } %>
-    </main>
-
-    <%- include('../components/footer') %>
+<%- include('../components/footer') %>

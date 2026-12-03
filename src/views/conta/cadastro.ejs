@@ -1,53 +1,53 @@
-<%- include('../components/header') %>
+<%- include('../components/header', { pageStyle: 'account' }) %>
 
-<main class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-12 col-md-8 col-lg-6">
-            <h1 class="h3 mb-4">Criar conta</h1>
+<main class="container account-page">
+    <div class="account-panel">
+        <h1 class="account-title">Criar conta</h1>
 
-            <% if (erro) { %>
-                <p class="alert alert-danger" role="alert"><%= erro %></p>
-            <% } %>
+        <% if (erro) { %>
+            <p class="alert alert-danger" role="alert"><%= erro %></p>
+        <% } %>
 
-            <form action="/conta/cadastro" method="POST">
-                <div class="mb-3">
-                    <label for="tipo" class="form-label">Tipo de conta</label>
-                    <select id="tipo" name="tipo" class="form-select" required>
-                        <option value="pessoa" <%= dados.tipo !== 'loja' ? 'selected' : '' %>>Pessoa</option>
-                        <option value="loja" <%= dados.tipo === 'loja' ? 'selected' : '' %>>Loja</option>
-                    </select>
-                </div>
+        <form action="/conta/cadastro" method="POST">
+            <div class="mb-3">
+                <label for="tipo" class="form-label">Tipo de conta</label>
+                <select id="tipo" name="tipo" class="form-select" required>
+                    <option value="pessoa" <%= dados.tipo !== 'loja' ? 'selected' : '' %>>Pessoa</option>
+                    <option value="loja" <%= dados.tipo === 'loja' ? 'selected' : '' %>>Loja</option>
+                </select>
+            </div>
 
-                <div class="mb-3">
-                    <label for="nome" class="form-label">Seu nome</label>
-                    <input type="text" class="form-control" id="nome" name="nome"
-                        value="<%= dados.nome %>" maxlength="120" autocomplete="name" required>
-                </div>
+            <div class="mb-3">
+                <label for="nome" class="form-label">Seu nome</label>
+                <input type="text" class="form-control" id="nome" name="nome"
+                    value="<%= dados.nome %>" maxlength="120" autocomplete="name" required>
+            </div>
 
-                <div class="mb-3">
-                    <label for="email" class="form-label">E-mail</label>
-                    <input type="email" class="form-control" id="email" name="email"
-                        value="<%= dados.email %>" maxlength="254" autocomplete="username" required>
-                </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">E-mail</label>
+                <input type="email" class="form-control" id="email" name="email"
+                    value="<%= dados.email %>" maxlength="254" autocomplete="username" required>
+            </div>
 
-                <div class="mb-3">
-                    <label for="senha" class="form-label">Senha</label>
-                    <input type="password" class="form-control" id="senha" name="senha"
-                        minlength="8" maxlength="128" autocomplete="new-password"
-                        aria-describedby="senhaAjuda" required>
-                    <div id="senhaAjuda" class="form-text">Use pelo menos 8 caracteres.</div>
-                </div>
+            <div class="mb-3">
+                <label for="senha" class="form-label">Senha</label>
+                <input type="password" class="form-control" id="senha" name="senha"
+                    minlength="8" maxlength="128" autocomplete="new-password"
+                    aria-describedby="senhaAjuda" required>
+                <div id="senhaAjuda" class="form-text">Use pelo menos 8 caracteres.</div>
+            </div>
 
-                <fieldset id="dadosLoja" class="border-top pt-3 mt-4" aria-describedby="dadosLojaAjuda">
-                    <legend class="h5 float-none">Dados da loja</legend>
-                    <%- include('camposLoja', { dados, nomeObrigatorio: dados.tipo === 'loja' }) %>
-                </fieldset>
+            <fieldset id="dadosLoja" class="account-fieldset" aria-describedby="dadosLojaAjuda">
+                <legend class="h5 float-none mb-2">Dados da loja</legend>
+                <%- include('camposLoja', { dados, nomeObrigatorio: dados.tipo === 'loja' }) %>
+            </fieldset>
 
+            <div class="account-actions account-actions--auth">
                 <button type="submit" class="btn btn-warning">Criar conta</button>
                 <a id="linkEntrar" href="/conta/entrar?tipo=<%= dados.tipo === 'loja' ? 'loja' : 'pessoa' %>"
                     class="btn btn-outline-secondary">Já tenho conta</a>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </main>
 

@@ -1,141 +1,155 @@
 .onde-tem-pagina {
-    background: #fff3e5;
-    min-height: 100vh;
-    padding: 30px max(5%, calc((100% - 1170px) / 2)) 50px;
-    color: #142b4d;
+    padding-block: clamp(2rem, 5vw, 4rem);
 }
 
 .onde-tem-pagina h1 {
-    font-size: clamp(1.8rem, 4vw, 2.375rem);
-    font-weight: 700;
-}
-
-.onde-tem-subtitulo {
     margin-bottom: 1.5rem;
-    color: #536174;
 }
 
 .onde-tem-busca {
     display: flex;
+    align-items: end;
+    flex-wrap: wrap;
     gap: .75rem;
-    margin-bottom: 1.75rem;
+    margin-bottom: 2rem;
 }
 
-.onde-tem-busca > div {
-    flex-basis: min(100%, 15rem);
+.onde-tem-campo {
+    flex: 1 1 10rem;
+    max-width: 17rem;
 }
 
-.onde-tem-busca input {
-    min-height: 2.75rem;
-    border: 1px solid #a7afbc;
-    border-radius: 9px;
+.onde-tem-campo-produto {
+    flex-basis: 14rem;
+    max-width: 24rem;
 }
 
-.onde-tem-busca button {
-    min-height: 2.75rem;
-    padding-inline: 1rem;
-    border-radius: 9px;
-    background: #164b9b;
-    color: white;
-    font-weight: 600;
+.onde-tem-secao > h2 {
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
 }
 
-.onde-tem-busca button:hover {
-    background: #103b7c;
-    color: white;
+.onde-tem-localizacao {
+    margin-bottom: 1rem;
+}
+
+.onde-tem-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+.onde-tem-status {
+    margin-bottom: 1rem;
+    color: var(--cestou-muted);
+}
+
+.onde-tem-resultados.com-mapa {
+    display: grid;
+    gap: 1rem;
 }
 
 .lista-lojas {
-    display: flex;
-    flex-direction: column;
-    gap: .875rem;
-}
-
-.lista-lojas-cabecalho h2 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
+    display: grid;
+    gap: .75rem;
+    align-content: start;
 }
 
 .loja-card {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 1rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid #e2ded8;
-    border-radius: 12px;
-    background: white;
+    gap: .75rem 1rem;
+    padding: 1rem;
+    border: 1px solid var(--cestou-line);
+    border-radius: .875rem;
+    background: var(--cestou-surface);
 }
 
 .loja-card-informacoes {
     display: flex;
-    align-items: center;
-    gap: .875rem;
+    align-items: flex-start;
+    flex: 1 1 12rem;
+    gap: .75rem;
+    min-width: 0;
 }
 
 .loja-card-sigla {
     display: grid;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 10px;
-    background: #fff0bd;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: .75rem;
+    background: var(--cestou-cream);
+    color: var(--cestou-blue);
     font-weight: 700;
+}
+
+.loja-card-texto {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .loja-card h3 {
     margin-bottom: .25rem;
     font-size: 1rem;
-    font-weight: 700;
 }
 
 .loja-card p {
     margin: 0;
-    color: #536174;
+    color: var(--cestou-muted);
     font-size: .875rem;
 }
 
-@media (max-width: 576px) {
-    .onde-tem-pagina {
-        padding: 25px 15px;
-    }
-}
-
-.onde-tem-resultados.com-mapa {
-    display: grid;
-    gap: 1.25rem;
+.loja-card .distancia-loja {
+    margin-top: .25rem;
+    color: var(--cestou-blue);
+    font-weight: 600;
 }
 
 .painel-mapa-lojas {
     align-self: start;
     padding: 1rem;
-    border: 1px solid #e2ded8;
-    border-radius: 12px;
-    background: white;
+    border: 1px solid var(--cestou-line);
+    border-radius: .875rem;
+    background: var(--cestou-surface);
+    scroll-margin-top: 1rem;
 }
 
 .mapa-lojas {
     height: clamp(17rem, 45vh, 28rem);
-    border-radius: 8px;
+    border-radius: .5rem;
+}
+
+.mapa-lojas + p:not(:empty) {
+    margin-top: .5rem;
 }
 
 .loja-marcador {
     border: 3px solid white;
     border-radius: 50%;
-    background: #164b9b;
-    box-shadow: 0 1px 5px rgb(20 43 77 / 45%);
+    background: var(--cestou-blue);
+    box-shadow: 0 1px 5px rgb(12 32 57 / 40%);
 }
 
-.loja-card .distancia-loja {
-    margin-top: .25rem;
-    color: #142b4d;
-    font-weight: 700;
+@media (min-width: 768px) {
+    .onde-tem-resultados:not(.com-mapa) .lista-lojas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (min-width: 992px) {
     .onde-tem-resultados.com-mapa {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .onde-tem-campo {
+        flex-basis: 100%;
+        max-width: none;
     }
 }

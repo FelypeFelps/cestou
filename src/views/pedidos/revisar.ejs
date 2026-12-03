@@ -1,44 +1,55 @@
-<%- include('../components/header') %>
+<%- include('../components/header', { pageStyle: 'account' }) %>
 
-<main class="container py-4">
-    <a class="btn btn-outline-secondary btn-sm mb-3" href="/minha-lista">Voltar à lista</a>
-    <h1 class="h3">Revisar pedido</h1>
-    <p class="text-secondary text-break"><%= loja.nome %></p>
+<main class="container account-page">
+    <a class="account-back" href="/minha-lista">Voltar à lista</a>
+    <h1 class="account-title mb-2">Revisar pedido</h1>
+    <p class="account-meta mb-4"><%= loja.nome %></p>
     <% if (erro) { %>
         <p class="alert alert-warning" role="alert"><%= erro %></p>
     <% } %>
-    <ul class="list-group mb-3">
-        <% for (const item of loja.itens.values()) { %>
-            <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
-                <span class="text-break"><%= item.quantidade %> × <%= item.nome %> · <%= item.marca %> · <%= item.embalagem %></span>
-                <strong><%= formatarMoeda(item.subtotal / 100) %></strong>
-            </li>
-        <% } %>
-    </ul>
-    <p class="fs-5">Total dos produtos <strong><%= formatarMoeda(loja.centavos / 100) %></strong></p>
-    <form action="/minha-lista/confirmar/<%= loja.id %>" method="POST" class="card card-body">
-        <input type="hidden" name="versao" value="<%= versao %>">
-        <fieldset class="mb-3">
-            <legend class="h5">Como quer receber?</legend>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="recebimento" value="retirada" id="retirada"
-                    <%= dados.recebimento === 'retirada' ? 'checked' : '' %>>
-                <label class="form-check-label" for="retirada">Retirada na loja</label>
+    <div class="account-checkout">
+        <section aria-labelledby="produtosPedido">
+            <h2 class="h5 mb-3" id="produtosPedido">Produtos do pedido</h2>
+            <ul class="account-items">
+                <% for (const item of loja.itens.values()) { %>
+                    <li class="account-item">
+                        <div class="account-item-name">
+                            <strong><%= item.quantidade %> × <%= item.nome %></strong>
+                            <span class="account-meta"><%= item.marca %> · <%= item.embalagem %></span>
+                        </div>
+                        <strong class="text-nowrap"><%= formatarMoeda(item.subtotal / 100) %></strong>
+                    </li>
+                <% } %>
+            </ul>
+            <div class="account-total">
+                <span>Total dos produtos</span>
+                <strong><%= formatarMoeda(loja.centavos / 100) %></strong>
             </div>
-            <% if (loja.endereco) { %><p class="small text-secondary ms-4 mb-2 text-break"><%= loja.endereco %></p><% } %>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="recebimento" value="entrega" id="entrega"
-                    <%= dados.recebimento === 'entrega' ? 'checked' : '' %>>
-                <label class="form-check-label" for="entrega">Entrega</label>
+        </section>
+        <form action="/minha-lista/confirmar/<%= loja.id %>" method="POST" class="account-option">
+            <input type="hidden" name="versao" value="<%= versao %>">
+            <fieldset class="mb-3">
+                <legend class="h5 mb-3">Como quer receber?</legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="recebimento" value="retirada" id="retirada"
+                        <%= dados.recebimento === 'retirada' ? 'checked' : '' %>>
+                    <label class="form-check-label" for="retirada">Retirada na loja</label>
+                </div>
+                <% if (loja.endereco) { %><p class="small account-meta ms-4 mb-2"><%= loja.endereco %></p><% } %>
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="radio" name="recebimento" value="entrega" id="entrega"
+                        <%= dados.recebimento === 'entrega' ? 'checked' : '' %>>
+                    <label class="form-check-label" for="entrega">Entrega</label>
+                </div>
+            </fieldset>
+            <div class="mb-3">
+                <label class="form-label" for="endereco">Endereço (para entrega)</label>
+                <input class="form-control" name="endereco" id="endereco" maxlength="255" autocomplete="street-address"
+                    value="<%= dados.endereco %>" placeholder="Rua, número, bairro e complemento">
             </div>
-        </fieldset>
-        <div class="mb-3">
-            <label class="form-label" for="endereco">Endereço (para entrega)</label>
-            <input class="form-control" name="endereco" id="endereco" maxlength="255" autocomplete="street-address"
-                value="<%= dados.endereco %>" placeholder="Rua, número, bairro e complemento">
-        </div>
-        <button class="btn btn-warning align-self-start">Confirmar pedido</button>
-    </form>
+            <button class="btn btn-warning" type="submit">Confirmar pedido</button>
+        </form>
+    </div>
 </main>
 
 <%- include('../components/footer') %>

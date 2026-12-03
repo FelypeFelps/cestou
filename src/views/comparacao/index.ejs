@@ -1,237 +1,187 @@
-<%- include('../components/header') %>
+<%- include('../components/header', { pageStyle: 'comparacao' }) %>
 
-    <link rel="stylesheet" href="/css/comparacao.css">
-
-    <main class="comparacao-pagina">
+<main class="comparacao-pagina" id="conteudo-principal">
+    <div class="container">
         <h1>Comparar preços</h1>
-        <p class="comparacao-subtitulo">Confira quanto custa o mesmo produto em cada loja.</p>
-        <% if (categoria) { %>
-            <p>Categoria <strong><%= nomeCategoria %></strong></p>
-        <% } %>
 
         <form action="/comparacao" method="GET" class="comparacao-busca">
-            <label class="visually-hidden" for="buscaComparacao">Buscar produto</label>
-            <input id="buscaComparacao" type="search" name="q" value="<%= busca %>"
-                placeholder="Nome, marca ou embalagem" maxlength="150">
+            <div class="comparacao-campo-busca">
+                <label class="form-label" for="buscaComparacao">Produto</label>
+                <input class="form-control" id="buscaComparacao" type="search" name="q" value="<%= busca %>"
+                    placeholder="Nome, marca ou embalagem" maxlength="150">
+            </div>
 
             <% if (categoria) { %>
                 <input type="hidden" name="categoria" value="<%= categoria %>">
             <% } %>
-            <% if (ordenar !=='preco' ) { %>
+            <% if (ordenar !== 'preco') { %>
                 <input type="hidden" name="ordenar" value="<%= ordenar %>">
-                <% } %>
+            <% } %>
 
-                    <button type="submit">Buscar</button>
+            <button class="btn btn-primary" type="submit">Buscar</button>
 
-                    <% if (busca || categoria || selecaoDireta || ordenar !=='preco' ) { %>
-                        <a class="btn btn-outline-secondary" href="/comparacao">Limpar busca</a>
-                        <% } %>
+            <% if (busca || categoria || selecaoDireta || ordenar !== 'preco') { %>
+                <a class="btn btn-outline-secondary" href="/comparacao">Limpar busca</a>
+            <% } %>
         </form>
 
+        <% if (categoria) { %>
+            <p class="comparacao-categoria">Categoria <strong><%= nomeCategoria %></strong></p>
+        <% } %>
+
         <% if (erro) { %>
-            <p class="alert alert-warning" role="alert">
-                <%= erro %>
-            </p>
-            <% } else if (produto) { %>
-                <% const parametrosDaOferta=new URLSearchParams({ produto: produto.id }); if (ordenar !=='preco' ) {
-                    parametrosDaOferta.set('ordenar', ordenar); } if (busca) { parametrosDaOferta.set('q', busca); }
-                    if (categoria) { parametrosDaOferta.set('categoria', categoria); } %>
+            <p class="alert alert-warning" role="alert"><%= erro %></p>
+        <% } else if (produto) { %>
+            <%
+                const parametrosDaOferta = new URLSearchParams({ produto: produto.id });
+                if (ordenar !== 'preco') parametrosDaOferta.set('ordenar', ordenar);
+                if (busca) parametrosDaOferta.set('q', busca);
+                if (categoria) parametrosDaOferta.set('categoria', categoria);
+            %>
 
-                    <section class="produto-destaque d-flex flex-wrap align-items-center justify-content-between gap-3"
-                        aria-label="Produto selecionado">
-                        <div>
-                            <h2>
-                                <%= produto.nome %>
-                            </h2>
-                            <p>
-                                <%= produto.marca %> · <%= produto.embalagem %>
-                            </p>
-                        </div>
+            <section class="comparacao-produto" aria-labelledby="produtoComparado">
+                <div>
+                    <h2 id="produtoComparado"><%= produto.nome %></h2>
+                    <p class="comparacao-identidade">
+                        <span><%= produto.marca %></span>
+                        <span><%= produto.embalagem %></span>
+                    </p>
+                </div>
 
-                        <% if (ofertas.length) { %>
-                            <div class="d-flex gap-2 flex-wrap">
-                                <% const buscaOndeTem=new URLSearchParams({ q: [produto.nome, produto.marca,
-                                    produto.embalagem].join(' ')
-                        });
+                <% if (ofertas.length) { %>
+                    <div class="comparacao-acoes">
+                        <%
+                            const buscaOndeTem = new URLSearchParams({
+                                q: [produto.nome, produto.marca, produto.embalagem].join(' ')
+                            });
+                            if (ordenar === 'avaliacao') buscaOndeTem.set('ordenar', ordenar);
+                        %>
+                        <a class="btn btn-outline-primary btn-sm" href="/onde-tem?<%= buscaOndeTem %>">Onde tem?</a>
+                        <%- include('../lista/adicionar', { idProduto: produto.id }) %>
+                    </div>
+                <% } %>
+            </section>
 
-                        if (ordenar === ' avaliacao') { buscaOndeTem.set('ordenar', 'avaliacao' ); } %>
+            <% if (ofertas.length === 0) { %>
+                <p class="alert alert-info">Não há preços cadastrados para este produto.</p>
+            <% } else { %>
+                <section aria-labelledby="tituloOfertas">
+                    <div class="comparacao-organizacao">
+                        <h2 id="tituloOfertas">
+                            <%= ofertas.length %> <%= ofertas.length === 1 ? 'loja com oferta' : 'lojas com ofertas' %>
+                        </h2>
 
-                                    <a class="btn btn-outline-primary btn-sm" href="/onde-tem?<%= buscaOndeTem %>">Onde
-                                        tem?</a>
+                        <% if (ofertas.length > 1) { %>
+                            <form action="/comparacao" method="GET" class="comparacao-filtros">
+                                <input type="hidden" name="produto" value="<%= produto.id %>">
+                                <% if (categoria) { %>
+                                    <input type="hidden" name="categoria" value="<%= categoria %>">
+                                <% } %>
+                                <% if (busca) { %>
+                                    <input type="hidden" name="q" value="<%= busca %>">
+                                <% } %>
 
-                                    <%- include('../lista/adicionar', { idProduto: produto.id }) %>
-                            </div>
-                            <% } %>
-                    </section>
+                                <label for="ordenarComparacao">Ordenar por</label>
+                                <select class="form-select" id="ordenarComparacao" name="ordenar">
+                                    <option value="preco" <%= ordenar === 'preco' ? 'selected' : '' %>>Menor preço</option>
+                                    <option value="loja" <%= ordenar === 'loja' ? 'selected' : '' %>>Nome da loja</option>
+                                    <option value="avaliacao" <%= ordenar === 'avaliacao' ? 'selected' : '' %>>Maior avaliação</option>
+                                </select>
+                                <button class="btn btn-outline-primary" type="submit">Ordenar</button>
+                            </form>
+                        <% } %>
+                    </div>
 
-                    <% if (ofertas.length===0) { %>
-                        <p class="alert alert-info">Não há preços cadastrados para este produto.</p>
-                        <% } else { %>
-                            <div class="comparacao-organizacao">
-                                <h2>
-                                    <%= ofertas.length %>
-                                        <%= ofertas.length===1 ? 'loja' : 'lojas' %>
-                                            com preço cadastrado
-                                </h2>
+                    <div class="tabela-comparacao">
+                        <table role="table">
+                            <caption class="visually-hidden">Preços por loja para <%= produto.nome %></caption>
+                            <thead role="rowgroup">
+                                <tr role="row">
+                                    <th scope="col" role="columnheader">Loja</th>
+                                    <th scope="col" role="columnheader">Preço</th>
+                                    <th scope="col" role="columnheader">
+                                        <span class="visually-hidden">Detalhes</span>
+                                    </th>
+                                </tr>
+                            </thead>
 
-                                <% if (ofertas.length> 1) { %>
-                                    <form action="/comparacao" method="GET" class="comparacao-filtros">
-                                        <input type="hidden" name="produto" value="<%= produto.id %>">
-                                        <% if (categoria) { %>
-                                            <input type="hidden" name="categoria" value="<%= categoria %>">
-                                        <% } %>
+                            <tbody role="rowgroup">
+                                <% for (const oferta of ofertas) { %>
+                                    <tr role="row">
+                                        <th scope="row" role="rowheader">
+                                            <div class="oferta-loja">
+                                                <%- include('../components/logoLoja', { loja: oferta, classe: 'oferta-logo' }) %>
 
-                                        <% if (busca) { %>
-                                            <input type="hidden" name="q" value="<%= busca %>">
-                                            <% } %>
-
-                                                <label for="ordenarComparacao">Ordenar por</label>
-
-                                                <select class="form-select" id="ordenarComparacao" name="ordenar">
-                                                    <option value="preco" <%=ordenar==='preco' ? 'selected' : '' %>>
-                                                        Menor preço
-                                                    </option>
-
-                                                    <option value="loja" <%=ordenar==='loja' ? 'selected' : '' %>>
-                                                        Nome da loja
-                                                    </option>
-
-                                                    <option value="avaliacao" <%=ordenar==='avaliacao' ? 'selected' : ''
-                                                        %>>
-                                                        Maior avaliação
-                                                    </option>
-                                                </select>
-
-                                                <button type="submit">Ordenar</button>
-                                    </form>
-                                    <% } %>
-                            </div>
-
-                            <div class="tabela-comparacao table-responsive">
-                                <table class="table align-middle mb-0">
-                                    <caption class="visually-hidden">
-                                        Preços por loja para <%= produto.nome %>
-                                    </caption>
-
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th scope="col">Loja</th>
-                                            <th scope="col">Preço</th>
-                                            <th scope="col">
-                                                <span class="visually-hidden">Detalhes</span>
-                                            </th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-                                        <% for (const oferta of ofertas) { %>
-                                            <tr>
-                                                <th scope="row">
-                                                    <div class="loja-info">
-                                                        <%- include('../components/logoLoja', { loja: oferta,
-                                                            classe: 'loja-sigla' }) %>
-
-                                                            <div class="text-break">
-                                                                <strong>
-                                                                    <%= oferta.loja_nome %>
-                                                                </strong>
-
-                                                                <%- include('../components/avaliacaoLoja', { loja:
-                                                                    oferta }) %>
-
-                                                                    <% if (oferta.loja_bairro) { %>
-                                                                        <small>
-                                                                            <%= oferta.loja_bairro %>
-                                                                        </small>
-                                                                        <% } %>
-                                                            </div>
-                                                    </div>
-                                                </th>
-
-                                                <td class="preco-info">
-                                                    <strong class="text-nowrap">
-                                                        <%= Number(oferta.preco).toLocaleString('pt-BR', {
-                                                            style: 'currency' , currency: 'BRL' }) %>
-                                                    </strong>
-
-                                                    <% if (oferta.estoque !==0 && oferta.preco===menorPreco) { %>
-                                                        <small class="menor-preco">Menor preço</small>
-                                                        <% } %>
-
-                                                            <%- include('../components/disponibilidadeOferta', { oferta
-                                                                }) %>
-                                                </td>
-
-                                                <td class="text-end">
-                                                    <a class="btn botao-ver-loja text-nowrap"
-                                                        href="/detalhes-loja/<%= oferta.id %>?<%= parametrosDaOferta %>"
-                                                        aria-label="Ver loja <%= oferta.loja_nome %>">
-                                                        Ver loja
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <% } %>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <% } %>
-
-                                <% } else if (catalogo.length===0) { %>
-
-                                    <% if (busca) { %>
-                                        <p class="alert alert-info">
-                                            Nenhum produto encontrado para “<%= busca %>”.
-                                        </p>
-                                        <% } else if (categoria) { %>
-                                            <p class="alert alert-info">Nenhum produto publicado nesta categoria.</p>
-                                        <% } else { %>
-                                            <p class="alert alert-info">
-                                                As lojas ainda não cadastraram produtos com preço.
-                                            </p>
-                                            <% } %>
-
-                                                <% } else { %>
-                                                    <section aria-labelledby="tituloCatalogo">
-                                                        <h2 class="h5 mb-3" id="tituloCatalogo">
-                                                            Selecione um produto
-                                                        </h2>
-
-                                                        <ul class="list-group">
-                                                            <% for (const item of catalogo) { %>
-                                                                <li
-                                                                    class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                                                    <div class="text-break">
-                                                                        <strong>
-                                                                            <%= item.nome %>
-                                                                        </strong>
-
-                                                                        <p class="text-secondary small mb-0">
-                                                                            <%= item.marca %> ·
-                                                                                <%= item.embalagem %> ·
-                                                                                    <%= item.totalLojas %>
-                                                                                        <%= Number(item.totalLojas)===1
-                                                                                            ? 'loja' : 'lojas' %>
-                                                                        </p>
-                                                                    </div>
-
-                                                                    <div class="d-flex gap-2 flex-wrap">
-                                                                        <% const parametrosDoItem = new URLSearchParams({
-                                                                            produto: item.id, ordenar, q: busca
-                                                                        });
-                                                                        if (categoria) { parametrosDoItem.set('categoria', categoria); } %>
-                                                                        <a class="btn btn-outline-primary btn-sm" href="/comparacao?<%= parametrosDoItem %>"
-                                                                            aria-label="Comparar <%= item.nome %>, <%= item.marca %>, <%= item.embalagem %>">
-                                                                            Comparar
-                                                                        </a>
-
-                                                                        <%- include('../lista/adicionar', { idProduto:
-                                                                            item.id }) %>
-                                                                    </div>
-                                                                </li>
-                                                                <% } %>
-                                                        </ul>
-                                                    </section>
+                                                <div class="oferta-loja-texto">
+                                                    <strong><%= oferta.loja_nome %></strong>
+                                                    <% if (oferta.loja_bairro) { %>
+                                                        <small class="oferta-bairro"><%= oferta.loja_bairro %></small>
                                                     <% } %>
-    </main>
+                                                    <%- include('../components/avaliacaoLoja', { loja: oferta }) %>
+                                                </div>
+                                            </div>
+                                        </th>
 
-    <%- include('../components/footer') %>
+                                        <td class="oferta-preco" role="cell">
+                                            <strong><%= formatarMoeda(Number(oferta.preco)) %></strong>
+                                            <% if (oferta.estoque !== 0 && oferta.preco === menorPreco) { %>
+                                                <small class="menor-preco">Menor preço</small>
+                                            <% } %>
+                                            <%- include('../components/disponibilidadeOferta', { oferta }) %>
+                                        </td>
+
+                                        <td class="oferta-acao" role="cell">
+                                            <a class="btn btn-outline-primary btn-sm"
+                                                href="/detalhes-loja/<%= oferta.id %>?<%= parametrosDaOferta %>"
+                                                aria-label="Ver loja <%= oferta.loja_nome %>">Ver loja</a>
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            <% } %>
+        <% } else if (catalogo.length === 0) { %>
+            <% if (busca) { %>
+                <p class="alert alert-info">Nenhum produto encontrado para “<%= busca %>”.</p>
+            <% } else if (categoria) { %>
+                <p class="alert alert-info">Nenhum produto publicado nesta categoria.</p>
+            <% } else { %>
+                <p class="alert alert-info">As lojas ainda não cadastraram produtos com preço.</p>
+            <% } %>
+        <% } else { %>
+            <section aria-labelledby="tituloCatalogo">
+                <h2 id="tituloCatalogo">Selecione um produto</h2>
+                <ul class="comparacao-catalogo">
+                    <% for (const item of catalogo) { %>
+                        <li>
+                            <div>
+                                <strong><%= item.nome %></strong>
+                                <p class="comparacao-identidade">
+                                    <span><%= item.marca %></span>
+                                    <span><%= item.embalagem %></span>
+                                </p>
+                                <small class="comparacao-cobertura">
+                                    <%= item.totalLojas %> <%= Number(item.totalLojas) === 1 ? 'loja' : 'lojas' %>
+                                </small>
+                            </div>
+
+                            <div class="comparacao-acoes">
+                                <%
+                                    const parametrosDoItem = new URLSearchParams({ produto: item.id, ordenar, q: busca });
+                                    if (categoria) parametrosDoItem.set('categoria', categoria);
+                                %>
+                                <a class="btn btn-outline-primary btn-sm" href="/comparacao?<%= parametrosDoItem %>"
+                                    aria-label="Comparar <%= item.nome %>, <%= item.marca %>, <%= item.embalagem %>">Comparar</a>
+                                <%- include('../lista/adicionar', { idProduto: item.id }) %>
+                            </div>
+                        </li>
+                    <% } %>
+                </ul>
+            </section>
+        <% } %>
+    </div>
+</main>
+
+<%- include('../components/footer') %>

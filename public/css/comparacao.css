@@ -1,153 +1,265 @@
 .comparacao-pagina {
-    background: #fff3e5;
-    min-height: 100vh;
-    padding: 30px max(5%, calc((100% - 1170px) / 2)) 50px;
-    color: #142b4d;
+    padding-block: clamp(2rem, 5vw, 4rem);
 }
 
 .comparacao-pagina h1 {
-    font-size: clamp(1.8rem, 4vw, 2.375rem);
-    font-weight: 700;
+    margin-bottom: 1.5rem;
 }
 
-.comparacao-subtitulo,
-.comparacao-filtros label {
-    color: #536174;
+.comparacao-pagina h2 {
+    margin: 0;
+    font-size: 1.25rem;
 }
 
 .comparacao-busca,
+.comparacao-acoes,
 .comparacao-organizacao,
 .comparacao-filtros {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
-    gap: .75rem;
+    align-items: center;
+    gap: .5rem;
 }
 
 .comparacao-busca {
-    margin-bottom: 1.25rem;
+    align-items: end;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
 }
 
-.comparacao-busca input[type="search"] {
-    flex: 1 1 14rem;
-    width: 100%;
-    max-width: 33.5rem;
-    min-height: 2.75rem;
-    padding: 0 .9rem;
-    border: 1px solid #a7afbc;
-    border-radius: 9px;
+.comparacao-campo-busca {
+    flex: 1 1 13rem;
+    max-width: 33rem;
 }
 
-.comparacao-busca button,
-.comparacao-filtros button {
-    min-height: 2.45rem;
-    padding: .4rem 1rem;
-    border: 1px solid #164b9b;
-    border-radius: 9px;
-    background: #164b9b;
-    color: white;
-    font-weight: 600;
+.comparacao-categoria {
+    margin-bottom: 1rem;
+    color: var(--cestou-muted);
 }
 
-.comparacao-busca button:hover,
-.comparacao-filtros button:hover {
-    background: #103b7c;
+.comparacao-categoria strong {
+    margin-inline-start: .25rem;
+    color: var(--cestou-ink);
 }
 
-.produto-destaque {
-    margin: 1.25rem 0 1.5rem;
+.comparacao-produto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
     padding: 1rem 1.25rem;
-    border-radius: 12px;
+    border: 1px solid var(--cestou-line);
+    border-radius: 1rem;
+    background: var(--cestou-surface);
     overflow-wrap: anywhere;
-    background: #e8f0ff;
 }
 
-.produto-destaque h2,
-.comparacao-organizacao h2 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-}
-
-.produto-destaque p {
+.comparacao-identidade {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: .75rem;
     margin: .25rem 0 0;
-    color: #536174;
+    color: var(--cestou-muted);
+    font-size: .875rem;
 }
 
 .comparacao-organizacao {
     justify-content: space-between;
-    margin: 1.25rem 0 1rem;
+    gap: .75rem 1rem;
+    margin-bottom: .875rem;
+}
+
+.comparacao-filtros label {
+    color: var(--cestou-muted);
+    font-size: .875rem;
 }
 
 .comparacao-filtros .form-select {
     width: auto;
+    min-width: 0;
 }
 
-.tabela-comparacao {
-    position: relative;
-    overflow-y: hidden;
-    border: 1px solid #dedede;
-    border-radius: 12px;
+.tabela-comparacao,
+.comparacao-catalogo {
+    border: 1px solid var(--cestou-line);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--cestou-surface);
+}
+
+.tabela-comparacao table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabela-comparacao thead {
+    background: var(--cestou-cream);
+    color: var(--cestou-muted);
+    font-size: .875rem;
 }
 
 .tabela-comparacao th,
 .tabela-comparacao td {
-    padding: .75rem .85rem;
+    padding: .875rem 1.25rem;
+    vertical-align: middle;
 }
 
-.loja-info {
-    min-width: 7rem;
+.tabela-comparacao tbody tr {
+    border-top: 1px solid var(--cestou-line);
+}
+
+.oferta-loja {
     display: flex;
     align-items: center;
-    gap: .65rem;
+    gap: .75rem;
 }
 
-.loja-sigla {
+.oferta-logo {
     display: grid;
     place-items: center;
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: 10px;
-    background: #e8f0ff;
-    color: #142b4d;
+    border-radius: .75rem;
+    background: var(--cestou-cream);
+    color: var(--cestou-blue);
     font-weight: 700;
 }
 
-.loja-info strong,
-.preco-info strong {
+.oferta-loja-texto {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.oferta-loja-texto > strong {
     display: block;
 }
 
-.loja-info small {
-    color: #536174;
-    font-weight: normal;
+.oferta-bairro,
+.oferta-loja small {
+    display: block;
+    color: var(--cestou-muted);
+    font-weight: 400;
 }
 
-.preco-info .menor-preco {
-    color: #795d32;
+.oferta-preco {
+    color: var(--cestou-muted);
+}
+
+.oferta-preco > strong {
+    display: block;
+    color: var(--cestou-blue);
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.menor-preco {
+    display: inline-block;
+    margin-block: .25rem;
+    padding: .125rem .5rem;
+    border-radius: .5rem;
+    background: var(--cestou-yellow);
+    color: var(--cestou-ink);
+    font-size: .75rem;
     font-weight: 600;
+    white-space: nowrap;
 }
 
-.botao-ver-loja {
-    border-color: #a7afbc;
-    color: #164b9b;
-    font-size: .875rem;
-    font-weight: 600;
+.oferta-acao {
+    text-align: right;
 }
 
-.botao-ver-loja:hover,
-.botao-ver-loja:focus-visible {
-    border-color: #164b9b;
-    background: #e8f0ff;
+.oferta-acao a {
+    white-space: nowrap;
 }
 
-@media (max-width: 576px) {
-    .comparacao-pagina {
-        padding: 25px 15px;
+.comparacao-catalogo {
+    list-style: none;
+    margin: .875rem 0 0;
+    padding: 0;
+}
+
+.comparacao-catalogo > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    padding: .875rem 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.comparacao-catalogo > li + li {
+    border-top: 1px solid var(--cestou-line);
+}
+
+.comparacao-cobertura {
+    color: var(--cestou-muted);
+}
+
+@media (max-width: 575.98px) {
+    .comparacao-busca > div {
+        flex-basis: 100%;
     }
 
-    .tabela-comparacao th,
-    .tabela-comparacao td {
-        padding: .65rem .45rem;
+    .comparacao-filtros label {
+        flex-basis: 100%;
+    }
+
+    .tabela-comparacao thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .tabela-comparacao tbody {
+        display: block;
+    }
+
+    .tabela-comparacao tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(6rem, 34%);
+        align-items: start;
+        gap: .75rem;
+        padding: 1rem;
+    }
+
+    .tabela-comparacao tbody tr:first-child {
+        border-top: 0;
+    }
+
+    .tabela-comparacao tbody :is(th, td) {
+        padding: 0;
+    }
+
+    .oferta-loja {
+        align-items: start;
+    }
+
+    .oferta-preco {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        text-align: right;
+    }
+
+    .tabela-comparacao .oferta-acao {
+        grid-column: 1;
+        grid-row: 2;
+        padding-inline-start: 3.25rem;
+        text-align: left;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .oferta-logo {
+        display: none;
+    }
+
+    .tabela-comparacao .oferta-acao {
+        padding-inline-start: 0;
     }
 }

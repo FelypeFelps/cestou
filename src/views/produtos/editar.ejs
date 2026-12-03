@@ -1,18 +1,20 @@
 ﻿<%- include('../components/header') %>
 
-<main class="container py-4">
-    <h1 class="h3 mb-4">Editar produto</h1>
+<main class="container produtos-page produtos-form-page">
+    <h1>Editar produto</h1>
 
     <% if (erro) { %>
         <div class="alert alert-danger" role="alert"><%= erro %></div>
     <% } %>
 
-    <form action="/produtos/editar/<%= produto.id %>" method="POST">
+    <form action="/produtos/editar/<%= produto.id %>" method="POST" class="produtos-form">
         <input type="hidden" name="estoque_anterior" value="<%= estoqueAnterior ?? '' %>">
         <%- include('campos', { produto }) %>
 
-        <button type="submit" class="btn btn-warning">Salvar alterações</button>
-        <a href="/produtos" class="btn btn-secondary">Cancelar</a>
+        <div class="produtos-form-actions">
+            <button type="submit" class="btn btn-warning">Salvar alterações</button>
+            <a href="/produtos" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
     </form>
 </main>
 

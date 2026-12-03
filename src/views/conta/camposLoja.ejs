@@ -61,19 +61,15 @@
 <fieldset class="mb-4">
     <legend class="h5 mb-3">Informações comerciais</legend>
 
-    <p class="form-text mt-0 mb-3">
-        Essas informações serão exibidas na página pública da loja.
-    </p>
-
     <div class="mb-3">
         <label for="loja_horarios" class="form-label">
             Horário de funcionamento (opcional)
         </label>
 
         <textarea class="form-control" id="loja_horarios" name="loja_horarios" rows="3" maxlength="500"
-            placeholder="Informe os dias e horários de funcionamento"><%= dados.loja_horarios ?? '' %></textarea>
+            aria-describedby="horariosAjuda"><%= dados.loja_horarios ?? '' %></textarea>
 
-        <div class="form-text">
+        <div id="horariosAjuda" class="form-text">
             Máximo de 500 caracteres.
         </div>
     </div>
@@ -84,9 +80,9 @@
         </label>
 
         <textarea class="form-control" id="loja_pagamentos" name="loja_pagamentos" rows="2" maxlength="255"
-            placeholder="Informe as formas de pagamento aceitas"><%= dados.loja_pagamentos ?? '' %></textarea>
+            aria-describedby="pagamentosAjuda"><%= dados.loja_pagamentos ?? '' %></textarea>
 
-        <div class="form-text">
+        <div id="pagamentosAjuda" class="form-text">
             Máximo de 255 caracteres.
         </div>
     </div>

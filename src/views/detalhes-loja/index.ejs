@@ -1,168 +1,151 @@
-<%- include('../components/header') %>
+<%- include('../components/header', { pageStyle: 'detalhes-loja' }) %>
 
-    <link rel="stylesheet" href="/css/detalhes-loja.css">
-
-    <main class="detalhes-loja-pagina">
+<main class="detalhes-loja-pagina" id="conteudo-principal">
+    <div class="container">
         <% if (!loja) { %>
             <h1>Loja não encontrada</h1>
             <a href="/onde-tem" class="btn btn-outline-primary">Ver lojas cadastradas</a>
-            <% } else { %>
-                <a href="<%= voltar %>" class="voltar-comparacao">← <%= textoVoltar %></a>
+        <% } else { %>
+            <a href="<%= voltar %>" class="loja-voltar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m12 19-7-7 7-7M5 12h14"/>
+                </svg>
+                <%= textoVoltar %>
+            </a>
 
-                <section class="loja-destaque" aria-labelledby="nomeLoja">
-                    <%- include('../components/logoLoja', { loja, classe: 'loja-sigla' }) %>
-                        <div class="loja-destaque-info text-break">
-                            <h1 id="nomeLoja">
-                                <%= loja.loja_nome %>
-                            </h1>
-                            <% if (loja.loja_bairro) { %>
-                                <p>
-                                    <%= loja.loja_bairro %>
-                                </p>
-                                <% } %>
-                        </div>
-                        <% if (loja.loja_whatsapp) { %>
-                            <a class="btn botao-whatsapp"
-                                href="https://wa.me/<%= encodeURIComponent(loja.loja_whatsapp) %>" target="_blank"
-                                rel="noopener noreferrer">WhatsApp</a>
+            <section class="loja-destaque" aria-labelledby="nomeLoja">
+                <%- include('../components/logoLoja', { loja, classe: 'loja-destaque-logo' }) %>
+
+                <div class="loja-destaque-info">
+                    <h1 id="nomeLoja"><%= loja.loja_nome %></h1>
+                    <% if (loja.loja_bairro) { %>
+                        <p><%= loja.loja_bairro %></p>
+                    <% } %>
+                </div>
+
+                <% if (loja.loja_whatsapp) { %>
+                    <a class="btn btn-light"
+                        href="https://wa.me/<%= encodeURIComponent(loja.loja_whatsapp) %>"
+                        target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <% } %>
+            </section>
+
+            <div class="detalhes-loja-conteudo">
+                <section class="produtos-loja" aria-labelledby="produtosDaLoja">
+                    <h2 id="produtosDaLoja">Produtos</h2>
+                    <% if (produtos.length === 0) { %>
+                        <p class="text-secondary mb-0">Esta loja ainda não cadastrou produtos com preço.</p>
+                    <% } else { %>
+                        <ul class="produtos-da-loja" role="list">
+                            <% for (const produto of produtos) { %>
+                                <li class="produto-loja">
+                                    <div class="produto-informacoes">
+                                        <h3><%= produto.nome %></h3>
+                                        <p class="produto-identidade">
+                                            <span><%= produto.marca %></span>
+                                            <span><%= produto.embalagem %></span>
+                                        </p>
+                                        <% if (produto.descricao) { %>
+                                            <p class="loja-multilinha"><%= produto.descricao %></p>
+                                        <% } %>
+                                    </div>
+
+                                    <div class="produto-preco">
+                                        <strong><%= formatarMoeda(Number(produto.preco)) %></strong>
+                                        <%- include('../components/disponibilidadeOferta', { oferta: produto }) %>
+                                    </div>
+
+                                    <a class="btn btn-outline-primary btn-sm"
+                                        href="/comparacao?produto=<%= produto.id %>"
+                                        aria-label="Comparar preço de <%= produto.nome %>">Comparar preço</a>
+                                </li>
                             <% } %>
+                        </ul>
+                    <% } %>
                 </section>
 
-                <div class="detalhes-loja-conteudo">
-                    <section class="informacoes-loja text-break">
-                        <h2>Localização</h2>
-                        <% const endereco=[loja.loja_endereco, loja.loja_bairro].filter(Boolean).join(', ');
-                    const temCoordenadas = loja.loja_latitude != null && loja.loja_longitude != null;
-                    const localizacao = temCoordenadas ? loja.loja_latitude + ' ,' + loja.loja_longitude : endereco; %>
-                            <% if (loja.loja_endereco) { %>
-                                <p class="mb-3">
-                                    <%= endereco %>
-                                </p>
-                                <% } else if (!temCoordenadas) { %>
-                                    <p class="mb-0">A loja ainda não informou o endereço.</p>
-                                    <% } %>
-                                        <% if (loja.loja_endereco || temCoordenadas) { %>
-                                            <a class="btn btn-outline-primary btn-sm"
-                                                href="https://www.google.com/maps/search/?api=1&amp;query=<%= encodeURIComponent(localizacao) %>"
-                                                target="_blank" rel="noopener noreferrer">Ver no mapa</a>
-                                            <% } %>
+                <aside class="informacoes-loja" aria-label="Informações da loja">
+                    <section aria-labelledby="localizacaoLoja">
+                        <h2 id="localizacaoLoja">Localização</h2>
+                        <%
+                            const endereco = [loja.loja_endereco, loja.loja_bairro].filter(Boolean).join(', ');
+                            const temCoordenadas = loja.loja_latitude != null && loja.loja_longitude != null;
+                            const localizacao = temCoordenadas ? [loja.loja_latitude, loja.loja_longitude].join(',') : endereco;
+                        %>
+
+                        <% if (loja.loja_endereco) { %>
+                            <p><%= endereco %></p>
+                        <% } else if (!temCoordenadas) { %>
+                            <p class="mb-0">A loja ainda não informou o endereço.</p>
+                        <% } %>
+
+                        <% if (loja.loja_endereco || temCoordenadas) { %>
+                            <a class="btn btn-outline-primary btn-sm"
+                                href="https://www.google.com/maps/search/?api=1&amp;query=<%= encodeURIComponent(localizacao) %>"
+                                target="_blank" rel="noopener noreferrer">Ver no mapa</a>
+                        <% } %>
                     </section>
 
-                    <section class="informacoes-loja text-break">
-                        <h2>Informações comerciais</h2>
+                    <section aria-labelledby="dadosComerciais">
+                        <h2 id="dadosComerciais">Informações comerciais</h2>
 
-                        <dl class="mb-0">
+                        <dl class="loja-dados">
                             <dt>Horário de funcionamento</dt>
-                            <dd style="white-space: pre-line;">
-                                <%= loja.loja_horarios || 'Não informado' %>
-                            </dd>
+                            <dd class="loja-multilinha"><%= loja.loja_horarios || 'Não informado' %></dd>
 
                             <dt>Formas de pagamento</dt>
-                            <dd style="white-space: pre-line;">
-                                <%= loja.loja_pagamentos || 'Não informado' %>
-                            </dd>
+                            <dd class="loja-multilinha"><%= loja.loja_pagamentos || 'Não informado' %></dd>
 
                             <dt>Retirada na loja</dt>
-                            <dd>
-                                <%= String(loja.loja_aceita_retirada)==='1' ? 'Disponível' :
-                                    String(loja.loja_aceita_retirada)==='0' ? 'Indisponível' : 'Não informado' %>
-                            </dd>
+                            <dd><%= String(loja.loja_aceita_retirada) === '1' ? 'Disponível' :
+                                String(loja.loja_aceita_retirada) === '0' ? 'Indisponível' : 'Não informado' %></dd>
 
                             <dt>Entrega</dt>
-                            <dd class="mb-0">
-                                <%= String(loja.loja_aceita_entrega)==='1' ? 'Disponível' :
-                                    String(loja.loja_aceita_entrega)==='0' ? 'Indisponível' : 'Não informado' %>
-                            </dd>
+                            <dd><%= String(loja.loja_aceita_entrega) === '1' ? 'Disponível' :
+                                String(loja.loja_aceita_entrega) === '0' ? 'Indisponível' : 'Não informado' %></dd>
                         </dl>
                     </section>
 
-                    <section class="informacoes-loja text-break">
-                        <h2>Avaliações dos clientes</h2>
+                    <section aria-labelledby="avaliacoesDaLoja">
+                        <h2 id="avaliacoesDaLoja">Avaliações dos clientes</h2>
 
-                        <% if (resumoAvaliacoes.total===0) { %>
-                            <p class="text-secondary mb-0">
-                                Esta loja ainda não recebeu avaliações.
-                            </p>
-                            <% } else { %>
-                                <div class="mb-3">
-                                    <span class="fs-3 text-warning" aria-hidden="true">
-                                        <%= '★' .repeat(Math.round(resumoAvaliacoes.media)) %>
-                                            <%= '☆' .repeat(5 - Math.round(resumoAvaliacoes.media)) %>
-                                    </span>
+                        <% if (resumoAvaliacoes.total === 0) { %>
+                            <p class="mb-0">Esta loja ainda não recebeu avaliações.</p>
+                        <% } else { %>
+                            <div class="loja-resumo-avaliacoes">
+                                <strong><%= resumoAvaliacoes.media.toLocaleString('pt-BR', {
+                                    minimumFractionDigits: 1, maximumFractionDigits: 1
+                                }) %> de 5</strong>
+                                <span class="loja-estrelas" aria-hidden="true"><%= '★'.repeat(Math.round(resumoAvaliacoes.media)) +
+                                    '☆'.repeat(5 - Math.round(resumoAvaliacoes.media)) %></span>
+                                <small>
+                                    <%= resumoAvaliacoes.total %> <%= resumoAvaliacoes.total === 1 ? 'avaliação' : 'avaliações' %>
+                                </small>
+                            </div>
 
-                                    <p class="fs-4 fw-bold mb-1">
-                                        <%= resumoAvaliacoes.media.toLocaleString('pt-BR', { minimumFractionDigits: 1,
-                                            maximumFractionDigits: 1 }) %> de 5
+                            <% for (const avaliacao of avaliacoes) { %>
+                                <article class="loja-avaliacao">
+                                    <div class="avaliacao-cabecalho">
+                                        <strong>Compra verificada</strong>
+                                        <small><%= new Date(avaliacao.criado_em).toLocaleDateString('pt-BR') %></small>
+                                    </div>
+                                    <p class="loja-estrelas mb-1">
+                                        <span class="visually-hidden">Nota <%= avaliacao.nota %> de 5</span>
+                                        <span aria-hidden="true"><%= '★'.repeat(Number(avaliacao.nota)) +
+                                            '☆'.repeat(5 - Number(avaliacao.nota)) %></span>
                                     </p>
-
-                                    <p class="text-secondary">
-                                        <%= resumoAvaliacoes.total %>
-                                            <%= resumoAvaliacoes.total===1 ? 'avaliação' : 'avaliações' %>
-                                    </p>
-                                </div>
-
-                                <% for (const avaliacao of avaliacoes) { %>
-                                    <article class="border-top pt-3 pb-3">
-                                        <div class="d-flex flex-wrap justify-content-between gap-2">
-                                            <strong>Compra verificada</strong>
-
-                                            <small class="text-secondary">
-                                                <%= new Date(avaliacao.criado_em).toLocaleDateString('pt-BR') %>
-                                            </small>
-                                        </div>
-
-                                        <p class="text-warning fs-5 mb-1" aria-label="Nota <%= avaliacao.nota %> de 5">
-                                            <%= '★' .repeat(Number(avaliacao.nota)) %>
-                                                <%= '☆' .repeat(5 - Number(avaliacao.nota)) %>
-                                        </p>
-
-                                        <% if (avaliacao.comentario) { %>
-                                            <p class="mb-0 text-break" style="white-space: pre-line;">
-                                                <%= avaliacao.comentario %>
-                                            </p>
-                                            <% } %>
-                                    </article>
+                                    <% if (avaliacao.comentario) { %>
+                                        <p class="loja-multilinha mb-0"><%= avaliacao.comentario %></p>
                                     <% } %>
-                                        <% } %>
-                    </section>
-
-
-
-                    <section class="produtos-loja">
-                        <h2>Produtos</h2>
-                        <% if (produtos.length===0) { %>
-                            <p class="mb-0">Esta loja ainda não cadastrou produtos com preço.</p>
+                                </article>
                             <% } %>
-                                <% for (const produto of produtos) { %>
-                                    <article class="produto-loja">
-                                        <div class="produto-informacoes text-break">
-                                            <h3 class="h6 mb-1">
-                                                <%= produto.nome %>
-                                            </h3>
-                                            <p>
-                                                <%= produto.marca %> · <%= produto.embalagem %>
-                                            </p>
-                                            <% if (produto.descricao) { %>
-                                                <p>
-                                                    <%= produto.descricao %>
-                                                </p>
-                                                <% } %>
-                                        </div>
-                                        <div class="produto-preco">
-                                            <strong>
-                                                <%= Number(produto.preco).toLocaleString('pt-BR', { style: 'currency' ,
-                                                    currency: 'BRL' }) %>
-                                            </strong>
-                                            <%- include('../components/disponibilidadeOferta', { oferta: produto }) %>
-                                        </div>
-                                        <a class="btn btn-outline-primary btn-sm text-nowrap"
-                                            href="/comparacao?produto=<%= produto.id %>"
-                                            aria-label="Comparar preço de <%= produto.nome %>">Comparar preço</a>
-                                    </article>
-                                    <% } %>
+                        <% } %>
                     </section>
-                </div>
-                <% } %>
-    </main>
+                </aside>
+            </div>
+        <% } %>
+    </div>
+</main>
 
-    <%- include('../components/footer') %>
+<%- include('../components/footer') %>
